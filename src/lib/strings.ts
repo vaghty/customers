@@ -1,4 +1,4 @@
-import type { ProviderCategory } from '@/api/types';
+import type { ProviderCategory, ReservationStatus } from '@/api/types';
 
 export const strings = {
   common: {
@@ -105,6 +105,69 @@ export const strings = {
     failureTitle: 'پرداخت انجام نشد',
     failureDescription: 'مبلغی از حساب شما کسر نشده است.',
     backToProviderCta: 'بازگشت به صفحه رزرو',
+  },
+  account: {
+    tabAccount: 'حساب',
+    tabReservations: 'رزروها',
+
+    nameLabel: 'نام',
+    namePlaceholder: 'نام خود را وارد کنید',
+    nameEmptyHint: 'نامی ثبت نشده',
+    nameEdit: 'ویرایش',
+    nameSave: 'ذخیره',
+    nameSaving: 'در حال ذخیره…',
+    nameCancelEdit: 'انصراف',
+    nameRequired: 'نام نمی‌تواند خالی باشد.',
+
+    phoneLabel: 'شماره موبایل',
+    phoneImmutableHint: 'قابل تغییر نیست',
+
+    logout: 'خروج از حساب',
+
+    reservationStatusLabel: {
+      held: 'در انتظار پرداخت',
+      confirmed: 'قطعی',
+      completed: 'انجام شده',
+      cancelled_client: 'لغو توسط شما',
+      cancelled_provider: 'لغو توسط ارائه‌دهنده',
+      no_show_client: 'عدم مراجعه',
+      no_show_provider: 'عدم حضور ارائه‌دهنده',
+    } satisfies Record<ReservationStatus, string>,
+
+    reservationsLoadingLabel: 'در حال بارگذاری رزروها…',
+    emptyTitle: 'هنوز رزروی ثبت نکرده‌اید',
+    emptyDescription: 'پس از رزرو یک نوبت، اینجا نمایش داده می‌شود.',
+    loadMore: 'موارد بیشتر',
+    loadingMore: 'در حال بارگذاری…',
+    callProviderLabel: 'تماس با ارائه‌دهنده',
+
+    cancelAction: 'لغو رزرو',
+    reportNoShowAction: 'گزارش عدم حضور ارائه‌دهنده',
+    disputeAction: 'اعتراض',
+
+    cancelSheetTitle: 'لغو رزرو',
+    cancelSheetBody: 'آیا از لغو این رزرو مطمئن هستید؟',
+    cancelSheetConfirm: 'لغو رزرو',
+    cancelSheetConfirming: 'در حال لغو…',
+    cancelSheetBack: 'انصراف',
+    cancelSuccessToast: 'رزرو با موفقیت لغو شد.',
+
+    noShowSheetTitle: 'گزارش عدم حضور ارائه‌دهنده',
+    noShowSheetBody: 'در صورت تأیید، این مورد برای بررسی ثبت می‌شود.',
+    noShowSheetConfirm: 'ثبت گزارش',
+    noShowSheetConfirming: 'در حال ثبت…',
+    noShowSheetBack: 'انصراف',
+    noShowSuccessToast: 'گزارش شما ثبت شد.',
+
+    disputeSheetTitle: 'ثبت اعتراض',
+    disputeSheetBody: 'دلیل اعتراض خود را بنویسید.',
+    disputePlaceholder: 'توضیح دهید چه اتفاقی افتاده…',
+    disputeTooShort: 'دلیل اعتراض باید حداقل ۱۰ نویسه باشد.',
+    disputeTooLong: 'دلیل اعتراض نباید بیش از ۱۰۰۰ نویسه باشد.',
+    disputeSubmit: 'ثبت اعتراض',
+    disputeSubmitting: 'در حال ثبت…',
+    disputeBack: 'انصراف',
+    disputeSuccessToast: 'اعتراض شما ثبت شد.',
   },
 } as const;
 

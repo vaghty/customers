@@ -20,6 +20,7 @@ interface SessionContextValue {
   client: ClientResponse | null;
   login: (tokens: VerifyOtpResponse) => Promise<void>;
   logout: () => Promise<void>;
+  updateClient: (client: ClientResponse) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
@@ -89,8 +90,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setStatus('anonymous');
   }, []);
 
+  const updateClient = useCallback((next: ClientResponse) => {
+    setClient(next);
+  }, []);
+
   return (
-    <SessionContext.Provider value={{ status, client, login, logout }}>
+    <SessionContext.Provider value={{ status, client, login, logout, updateClient }}>
       {children}
     </SessionContext.Provider>
   );

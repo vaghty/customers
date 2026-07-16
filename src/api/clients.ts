@@ -16,6 +16,7 @@ export function updateMe(body: UpdateClientRequest): Promise<ClientResponse> {
 
 export function getMyReservations(
   params: GetClientReservationsParams,
+  options?: { signal?: AbortSignal },
 ): Promise<ClientReservationsResponse> {
   const query = new URLSearchParams();
   if (params.page !== undefined) query.set('page', String(params.page));
@@ -24,6 +25,6 @@ export function getMyReservations(
   const suffix = query.toString();
   return request<ClientReservationsResponse>(
     `/clients/me/reservations${suffix ? `?${suffix}` : ''}`,
-    { auth: true },
+    { signal: options?.signal, auth: true },
   );
 }
