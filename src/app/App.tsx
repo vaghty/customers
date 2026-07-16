@@ -4,6 +4,7 @@ import { Spinner } from '@/components/Spinner';
 import { NotFound } from '@/app/NotFound';
 import ProviderPage from '@/features/provider-profile/ProviderPage';
 
+const LandingPage = lazy(() => import('@/features/landing/LandingPage'));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const ProfilePage = lazy(() => import('@/features/account/ProfilePage'));
 const PaymentSuccessPage = lazy(() => import('@/features/booking/PaymentSuccessPage'));
@@ -22,6 +23,7 @@ export function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
       <Switch>
+        <Route path="/" component={LandingPage} />
         <Route path="/login" component={LoginPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/payment/success" component={PaymentSuccessPage} />

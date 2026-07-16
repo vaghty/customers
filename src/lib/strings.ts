@@ -169,6 +169,25 @@ export const strings = {
     disputeBack: 'انصراف',
     disputeSuccessToast: 'اعتراض شما ثبت شد.',
   },
+  landing: {
+    wordmark: 'اورانیوم',
+    loginCta: 'ورود',
+    heroHeadline: 'رزرو شخصی، تقویم زنده، پرداخت آنلاین',
+    heroSubline: 'بدون تماس تلفنی، بدون منشی — نوبت‌دهی که خودش کار می‌کند.',
+    heroCta: 'ورود با شماره موبایل',
+    howItWorksTitle: 'چطور کار می‌کند',
+    step1: 'انتخاب خدمت و زمان',
+    step2: 'پرداخت آنلاین',
+    step3: 'دریافت اطلاعات تماس',
+    featuresTitle: 'امکانات',
+    featurePaymentProtection: 'پرداخت پیش از نوبت و محافظت از زمان رزرو',
+    featureLiveCalendar: 'تقویم زنده و همیشه به‌روز',
+    featureCancellationRules: 'قوانین شفاف لغو و عدم مراجعه',
+    featureSmsNotifications: 'اطلاع‌رسانی پیامکی',
+    footerText: 'اورانیوم — رزرو آنلاین نوبت',
+    footerLinkPrivacy: 'حریم خصوصی',
+    footerLinkTerms: 'قوانین و مقررات',
+  },
 } as const;
 
 export function errorMessage(code: string, fallback?: string): string {
