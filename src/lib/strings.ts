@@ -84,6 +84,28 @@ export const strings = {
     reserveButtonConfirm: (time: string) => `رزرو ${time}`,
     loadingLabel: 'در حال بارگذاری زمان‌های آزاد…',
   },
+  hold: {
+    title: 'خلاصه رزرو',
+    countdownSuffix: (mmss: string) => `${mmss} تا پایان مهلت پرداخت`,
+    payButton: 'پرداخت',
+    payingButton: 'در حال انتقال به درگاه…',
+    cancelButton: 'انصراف',
+    cancellingButton: 'در حال لغو…',
+  },
+  payment: {
+    successTitle: 'رزرو قطعی شد',
+    genericSuccessTitle: 'پرداخت با موفقیت انجام شد',
+    genericSuccessDescription: 'برای مشاهده جزئیات رزرو خود وارد حساب کاربری شوید.',
+    verifyingTitle: 'در حال تأیید پرداخت…',
+    verifyingDescription: 'این کار معمولاً چند ثانیه طول می‌کشد.',
+    verifyingTimeoutDescription:
+      'تأیید پرداخت بیشتر از حد معمول طول کشید. نتیجه را از «رزروهای من» بررسی کنید.',
+    providerPhoneLabel: 'برای هماهنگی با این شماره تماس بگیرید',
+    viewReservationsCta: 'مشاهده رزروها',
+    failureTitle: 'پرداخت انجام نشد',
+    failureDescription: 'مبلغی از حساب شما کسر نشده است.',
+    backToProviderCta: 'بازگشت به صفحه رزرو',
+  },
 } as const;
 
 export function errorMessage(code: string, fallback?: string): string {

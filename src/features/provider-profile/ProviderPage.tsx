@@ -6,8 +6,13 @@ import { Skeleton } from '@/components/Skeleton';
 import { Toast } from '@/components/Toast';
 import { ApiError } from '@/api/errors';
 import { getNextAvailable } from '@/api/public';
+import { confirmReservation, createHold, releaseHold } from '@/api/reservations';
+import { useSession } from '@/auth/session';
 import { addDays, tehranDateOf } from '@/lib/time';
 import { errorMessage, strings } from '@/lib/strings';
+import { HoldSheet, type ActiveHoldSummary } from '@/features/booking/HoldSheet';
+import { OtpSheet } from '@/features/booking/OtpSheet';
+import * as pendingReservation from '@/features/booking/pendingReservation';
 import { DayNav } from '@/features/provider-profile/DayNav';
 import { HourGrid } from '@/features/provider-profile/HourGrid';
 import { JumpButton } from '@/features/provider-profile/JumpButton';
@@ -17,9 +22,11 @@ import { ReserveBar } from '@/features/provider-profile/ReserveBar';
 import { ServicePicker } from '@/features/provider-profile/ServicePicker';
 import {
   MAX_BOOKING_HORIZON_DAYS,
+  applyHeldRange,
   buildDayRows,
   findFit,
   rowIndexForInstant,
+  selectionRowSpan,
 } from '@/features/provider-profile/slotMath';
 import { useAvailability } from '@/features/provider-profile/useAvailability';
 import { useProvider } from '@/features/provider-profile/useProvider';
@@ -31,6 +38,12 @@ const JUMP_MAX_DAY_ADVANCES = 7;
 interface Selection {
   date: string;
   rowIndex: number;
+}
+
+interface ActiveHold extends ActiveHoldSummary {
+  date: string;
+  rowIndex: number;
+  rowSpan: number;
 }
 
 interface PendingJump {
@@ -60,6 +73,13 @@ export default function ProviderPage({ params }: ProviderPageProps) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [creatingHold, setCreatingHold] = useState(false);
+  const [confirmingHold, setConfirmingHold] = useState(false);
+  const [cancellingHold, setCancellingHold] = useState(false);
+  const [activeHold, setActiveHold] = useState<ActiveHold | null>(null);
+
+  const session = useSession();
   const provider = useProvider(username);
   const availability = useAvailability(username, date);
 
@@ -75,6 +95,12 @@ export default function ProviderPage({ params }: ProviderPageProps) {
     },
     [],
   );
+
+  // Recorded so the payment-failure page can offer a "back to provider" CTA
+  // after the browser returns from the gateway redirect with no page state left.
+  useEffect(() => {
+    pendingReservation.saveProviderUsername(username);
+  }, [username]);
 
   const services = useMemo(() => provider.data?.services ?? [], [provider.data]);
   const selectedServices = useMemo(
@@ -95,6 +121,16 @@ export default function ProviderPage({ params }: ProviderPageProps) {
     () => (availability.data ? buildDayRows(availability.data, date) : []),
     [availability.data, date],
   );
+
+  // The public API can't distinguish "held by me" from "reserved by anyone"
+  // (both collapse into `busy`), so the current user's own in-flight hold is
+  // force-rendered yellow client-side, overriding whatever the server says
+  // for that row range once the next poll lands.
+  const heldRange = useMemo(() => {
+    if (!activeHold || activeHold.date !== date) return null;
+    return { fromIndex: activeHold.rowIndex, toIndex: activeHold.rowIndex + activeHold.rowSpan };
+  }, [activeHold, date]);
+  const displayRows = useMemo(() => applyHeldRange(rows, heldRange), [rows, heldRange]);
 
   const selectedStartTime = useMemo(() => {
     if (!selection || selection.date !== date) return null;
@@ -154,7 +190,89 @@ export default function ProviderPage({ params }: ProviderPageProps) {
   }
 
   function handleReserve() {
-    // Phase 5 creates the hold (POST /reservations) and opens HoldSheet/OtpSheet.
+    if (session.status === 'anonymous') {
+      setOtpOpen(true);
+      return;
+    }
+    void createHoldFlow();
+  }
+
+  async function createHoldFlow() {
+    if (creatingHold || !selection || selection.date !== date || !selectedStartTime) return;
+    setCreatingHold(true);
+    try {
+      const res = await createHold({
+        providerUsername: username,
+        serviceIds: Array.from(selectedServiceIds),
+        startTime: selectedStartTime.toISOString(),
+      });
+      setActiveHold({
+        id: res.id,
+        expiresAt: res.expiresAt,
+        startTime: selectedStartTime,
+        totalDurationMin: res.totalDurationMin,
+        totalPriceRial: res.totalPriceRial,
+        serviceNames: selectedServices.map((s) => s.name),
+        date: selection.date,
+        rowIndex: selection.rowIndex,
+        rowSpan: selectionRowSpan(res.totalDurationMin),
+      });
+      // The row's visual now comes from `activeHold`'s override, not from
+      // selection — clearing it also makes ReserveBar naturally fall back
+      // to its "no time selected" copy while the hold sheet is open.
+      setSelection(null);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : 'UNKNOWN';
+      showToast(errorMessage(code), 'error');
+      if (code === 'SLOT_UNAVAILABLE' || code === 'SERVICE_NOT_AVAILABLE') {
+        setSelection(null);
+        availability.refetch();
+        if (code === 'SERVICE_NOT_AVAILABLE') provider.refetch();
+      }
+    } finally {
+      setCreatingHold(false);
+    }
+  }
+
+  async function handleConfirmHold() {
+    if (!activeHold || confirmingHold) return;
+    setConfirmingHold(true);
+    try {
+      const res = await confirmReservation(activeHold.id);
+      pendingReservation.save(activeHold.id);
+      window.location.assign(res.redirectUrl);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : 'UNKNOWN';
+      showToast(errorMessage(code), 'error');
+      if (code === 'HOLD_EXPIRED') {
+        setActiveHold(null);
+        availability.refetch();
+      }
+    } finally {
+      setConfirmingHold(false);
+    }
+  }
+
+  async function handleCancelHold() {
+    if (!activeHold || cancellingHold) return;
+    setCancellingHold(true);
+    try {
+      await releaseHold(activeHold.id);
+    } catch (err) {
+      if (!(err instanceof ApiError && err.code === 'INVALID_STATE_TRANSITION')) {
+        showToast(errorMessage(err instanceof ApiError ? err.code : 'UNKNOWN'), 'error');
+      }
+    } finally {
+      setCancellingHold(false);
+      setActiveHold(null);
+      availability.refetch();
+    }
+  }
+
+  function handleHoldExpired() {
+    showToast(strings.errors.HOLD_EXPIRED, 'error');
+    setActiveHold(null);
+    availability.refetch();
   }
 
   // Poll/refetch reconciliation: clear a selection that a background
@@ -294,7 +412,7 @@ export default function ProviderPage({ params }: ProviderPageProps) {
             <HourGridSkeleton />
           ) : (
             <HourGrid
-              rows={rows}
+              rows={displayRows}
               date={date}
               selection={selection}
               selectionDurationMin={effectiveDurationMin}
@@ -311,6 +429,25 @@ export default function ProviderPage({ params }: ProviderPageProps) {
         totalPriceRial={totalPriceRial}
         selectedTime={selectedStartTime}
         onReserve={handleReserve}
+        loading={creatingHold}
+      />
+
+      <OtpSheet
+        open={otpOpen}
+        onClose={() => setOtpOpen(false)}
+        onSuccess={() => {
+          setOtpOpen(false);
+          void createHoldFlow();
+        }}
+      />
+      <HoldSheet
+        open={activeHold !== null}
+        hold={activeHold}
+        confirming={confirmingHold}
+        cancelling={cancellingHold}
+        onConfirm={() => void handleConfirmHold()}
+        onCancel={() => void handleCancelHold()}
+        onExpire={handleHoldExpired}
       />
 
       {toast && <Toast message={toast.message} tone={toast.tone} />}

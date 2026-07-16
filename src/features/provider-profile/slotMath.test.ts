@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DayAvailabilityResponse } from '@/api/types';
 import {
+  applyHeldRange,
   buildDayRows,
   findFit,
   rowIndexForInstant,
@@ -111,5 +112,43 @@ describe('rowIndexForInstant', () => {
   it('returns -1 for an instant outside the day', () => {
     const rows = buildDayRows(availability([], []), DATE);
     expect(rowIndexForInstant(rows, new Date('2026-07-20T00:00:00Z'))).toBe(-1);
+  });
+});
+
+describe('applyHeldRange', () => {
+  it('returns the same rows unchanged when range is null', () => {
+    const rows = buildDayRows(availability([], []), DATE);
+    expect(applyHeldRange(rows, null)).toEqual(rows);
+  });
+
+  it('forces rows inside the range to held regardless of their original state', () => {
+    // row 16 free, row 17 reserved, row 18 free (see buildDayRows tests above).
+    const rows = buildDayRows(
+      availability(
+        [{ start: '2026-07-16T05:00:00Z', end: '2026-07-16T05:30:00Z' }],
+        [{ start: '2026-07-16T04:30:00Z', end: '2026-07-16T08:30:00Z' }],
+      ),
+      DATE,
+    );
+    const held = applyHeldRange(rows, { fromIndex: 16, toIndex: 19 });
+    expect(held[16]?.state).toBe('held');
+    expect(held[17]?.state).toBe('held');
+    expect(held[18]?.state).toBe('held');
+  });
+
+  it('leaves rows outside the range untouched', () => {
+    const rows = buildDayRows(availability([], []), DATE);
+    const held = applyHeldRange(rows, { fromIndex: 10, toIndex: 12 });
+    expect(held[9]?.state).toBe('inactive');
+    expect(held[12]?.state).toBe('inactive');
+    expect(held[10]?.state).toBe('held');
+    expect(held[11]?.state).toBe('held');
+  });
+
+  it('spans a multi-row selection (toIndex exclusive)', () => {
+    const rows = buildDayRows(availability([], []), DATE);
+    const held = applyHeldRange(rows, { fromIndex: 0, toIndex: 3 });
+    expect(held.slice(0, 3).every((r) => r.state === 'held')).toBe(true);
+    expect(held[3]?.state).toBe('inactive');
   });
 });

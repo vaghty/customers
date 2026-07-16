@@ -99,3 +99,26 @@ export function selectionRowSpan(durationMin: number): number {
 export function rowIndexForInstant(rows: HourRow[], instant: Date): number {
   return rows.findIndex((row) => instant >= row.start && instant < row.end);
 }
+
+export interface HeldRange {
+  fromIndex: number;
+  /** Exclusive. */
+  toIndex: number;
+}
+
+/**
+ * Force-overrides rows in `[fromIndex, toIndex)` to `'held'`, regardless of
+ * their server-resolved state. The public availability API cannot
+ * distinguish "held by me" from "reserved by anyone" (both collapse into
+ * `busy`), so the client's own in-flight hold is rendered yellow purely
+ * client-side, even once a later poll independently reports those rows as
+ * `'reserved'`.
+ */
+export function applyHeldRange(rows: HourRow[], range: HeldRange | null): HourRow[] {
+  if (!range) return rows;
+  return rows.map((row) =>
+    row.index >= range.fromIndex && row.index < range.toIndex
+      ? { ...row, state: 'held' }
+      : row,
+  );
+}

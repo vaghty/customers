@@ -1,4 +1,5 @@
 import { Button } from '@/components/Button';
+import { Spinner } from '@/components/Spinner';
 import { formatDuration, formatToman } from '@/lib/format';
 import { tehranTimeLabel } from '@/lib/time';
 import { strings } from '@/lib/strings';
@@ -9,6 +10,8 @@ interface ReserveBarProps {
   totalPriceRial: number;
   selectedTime: Date | null;
   onReserve: () => void;
+  /** True while the hold is being created — disables the button and shows a spinner. */
+  loading?: boolean;
 }
 
 /** Sticky checkout bar (mockup .reserve-bar), adaptive across 3 states. */
@@ -18,6 +21,7 @@ export function ReserveBar({
   totalPriceRial,
   selectedTime,
   onReserve,
+  loading = false,
 }: ReserveBarProps) {
   const totalLine =
     selectedServiceCount > 0
@@ -49,10 +53,11 @@ export function ReserveBar({
       </div>
       <Button
         variant="primary"
-        disabled={disabled}
+        disabled={disabled || loading}
         onClick={onReserve}
-        className="flex-none whitespace-nowrap"
+        className="flex-none flex items-center gap-2 whitespace-nowrap"
       >
+        {loading && <Spinner size={1} />}
         {buttonLabel}
       </Button>
     </footer>

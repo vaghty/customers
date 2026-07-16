@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { faDigits, formatDuration, formatPhone, formatToman } from '@/lib/format';
+import { faDigits, formatCountdown, formatDuration, formatPhone, formatToman } from '@/lib/format';
 
 describe('formatToman', () => {
   it('divides Rial by 10 and appends the toman label', () => {
@@ -42,5 +42,27 @@ describe('faDigits', () => {
 describe('formatPhone', () => {
   it('converts a +98 E.164 number to the 0-prefixed Persian-digit display form', () => {
     expect(formatPhone('+989123456789')).toBe('۰۹۱۲۳۴۵۶۷۸۹');
+  });
+});
+
+describe('formatCountdown', () => {
+  it('formats a whole-minute remainder', () => {
+    expect(formatCountdown(600_000)).toBe('۱۰:۰۰');
+  });
+
+  it('formats minutes and seconds', () => {
+    expect(formatCountdown(65_000)).toBe('۰۱:۰۵');
+  });
+
+  it('formats zero', () => {
+    expect(formatCountdown(0)).toBe('۰۰:۰۰');
+  });
+
+  it('clamps a negative remainder to 00:00', () => {
+    expect(formatCountdown(-5000)).toBe('۰۰:۰۰');
+  });
+
+  it('rounds a sub-second remainder up to one second', () => {
+    expect(formatCountdown(400)).toBe('۰۰:۰۱');
   });
 });

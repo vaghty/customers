@@ -5,6 +5,8 @@ import { NotFound } from '@/app/NotFound';
 import ProviderPage from '@/features/provider-profile/ProviderPage';
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
+const PaymentSuccessPage = lazy(() => import('@/features/booking/PaymentSuccessPage'));
+const PaymentFailurePage = lazy(() => import('@/features/booking/PaymentFailurePage'));
 const Gallery = lazy(() => import('@/dev/Gallery').then((m) => ({ default: m.Gallery })));
 
 function RouteFallback() {
@@ -20,6 +22,8 @@ export function App() {
     <Suspense fallback={<RouteFallback />}>
       <Switch>
         <Route path="/login" component={LoginPage} />
+        <Route path="/payment/success" component={PaymentSuccessPage} />
+        <Route path="/payment/failure" component={PaymentFailurePage} />
         <Route path="/dev/gallery" component={Gallery} />
         <Route path="/:username" component={ProviderPage} />
         <Route path="*" component={NotFound} />

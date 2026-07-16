@@ -27,3 +27,11 @@ export function formatDuration(min: number): string {
 export function formatPhone(e164: string): string {
   return faDigits(e164.replace(/^\+98/, '0'));
 }
+
+/** mm:ss countdown display, fa digits, clamped to 00:00 — the hold countdown. */
+export function formatCountdown(msRemaining: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(msRemaining / 1000));
+  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return faDigits(`${minutes}:${seconds}`);
+}
