@@ -365,7 +365,7 @@ export default function ProviderPage({ params }: ProviderPageProps) {
   }
 
   return (
-    <div className="relative min-h-screen">
+    <main className="relative min-h-screen">
       <div
         className="mx-auto grid max-w-[1080px] gap-[1.1rem] p-[clamp(1rem,4vw,2.5rem)] pb-[calc(84px+1.5rem+env(safe-area-inset-bottom))] min-[960px]:grid-cols-[380px_1fr] min-[960px]:items-start min-[960px]:gap-[1.5rem] min-[960px]:[grid-template-areas:'profile_calendar'_'services_calendar']"
       >
@@ -451,7 +451,7 @@ export default function ProviderPage({ params }: ProviderPageProps) {
       />
 
       {toast && <Toast message={toast.message} tone={toast.tone} />}
-    </div>
+    </main>
   );
 }
 

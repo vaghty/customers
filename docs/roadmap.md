@@ -572,3 +572,72 @@ Recipes to reproduce exactly:
 7. **Performance:** no `useEffect` chains for derivable state; memoize the 48-row grid build per availability response; `loading="lazy"` on images; check the budget after each phase touching the main route.
 8. **Commits (if committing):** one phase = one or more focused commits, message prefix `clients:`.
 9. **Verification duty:** after each phase run `yarn lint && yarn test && yarn build` and the phase's acceptance criteria before declaring it done. Visual work is compared against `html/provider-profile.html` in a browser, not from memory.
+
+---
+
+## Phase 8 results
+
+Hardening & polish executed against the Phase 0–7 build. `yarn lint` clean, `yarn test` **44/44 passing** (3 suites: `format`, `time`, `slotMath`), `yarn build` clean. Code changes below; the two browser-based verifications (Lighthouse, on-device mobile/RTL QA) are run manually by the owner — templates to fill are in §5 and §6 of this section.
+
+### 1. Bundle audit (gzip, from `yarn build`) — all budgets PASS
+
+| Asset | Raw | Gzip | Budget | Result |
+| --- | --- | --- | --- | --- |
+| Provider route JS = entry `index` + preloaded shared `Card` | 220.55 + 23.04 kB | **69.24 + 9.09 = 78.33 kB** | ≤ 85 kB | ✅ |
+| CSS `index.css` (whole app) | 32.70 kB | **7.35 kB** | ≤ 15 kB | ✅ |
+| Landing route chunk `LandingPage` | 2.78 kB | **1.02 kB** | ≤ 10 kB | ✅ |
+| Fonts | 2 × woff2 (~100 kB) | — | ≤ 2 files, `swap` | ✅ |
+
+- Provider route initial JS is the entry script plus the `Card` shared chunk (the built `index.html` `modulepreload`s it). Both together are within budget.
+- **Dependency audit:** runtime `dependencies` is exactly `react`, `react-dom`, `wouter` — no creep.
+- **Dev-only `Gallery` chunk removed from production** — the import is now behind a statically-false `import.meta.env.DEV` branch, so Rollup drops the chunk entirely (it no longer ships in `dist/`).
+
+### 2. Accessibility pass (maps to Phase 8 task 1)
+
+| Checklist item | Status | Where |
+| --- | --- | --- |
+| Interactive elements keyboard-reachable + `focus-visible` ring | ✅ | Primitives already covered; added rings to `CodeStep` edit/resend buttons and `ReservationItem` provider link + `tel:` link |
+| Grid rows real `<button>`s with `aria-label` | ✅ | Free/selected rows are labeled buttons (existing); non-interactive held/reserved/inactive rows now `role="img"` + `aria-label` («۰۹:۰۰، رزرو شده») |
+| State never conveyed by color alone | ✅ | In-slot Persian text labels (existing) + row aria-labels |
+| Sheet focus trap + Escape + backdrop + `role="dialog"`/`aria-modal` | ✅ | Existing `components/Sheet.tsx` |
+| `aria-live="polite"` on toast and countdown | ✅ | Toast existing; `HoldSheet` countdown → `role="timer"` + hidden `aria-live` milestone announcement (< 2 min) + `role="alert"` on expiry (avoids per-second SR spam) |
+| Contrast on faint text tokens | ✅ | `--color-text-faint` `#56645b` (≈3.2:1) → `#78897f` (≈5.5:1 on `--color-bg`), still dimmer than `--color-text-soft` (≈7:1) |
+| `<main>` landmark on provider page (cheap win) | ✅ | `ProviderPage` root `<div>` → `<main>` |
+
+### 3. Error / empty / loading (Phase 8 task 2)
+
+- **Top-level React error boundary added** — new `components/ErrorBoundary.tsx` (class component) wraps the app in `main.tsx`; an uncaught render error now shows a full-screen recovery card with a «بارگذاری دوباره» reload prompt instead of a blank page.
+- **Network/offline message now surfaces** — added `NETWORK_ERROR` to the `ErrorCode` union; `http.ts` maps `fetch` failures to it; `strings.errors.NETWORK_ERROR` («ارتباط با اینترنت برقرار نشد…») is rendered automatically via `errorMessage(code)` at every call site. (Previously the offline copy was dead — call sites discarded `err.message`.)
+- **Confirmed already-present:** global wouter `NotFound`; skeleton + `ErrorState`/«تلاش دوباره» + `EmptyState` on every fetch surface (`ProviderPage`, `ReservationList`, `PaymentSuccessPage`, `NameEditor`, `LoginPage`). No change made.
+
+### 4. Route splitting (Phase 8 task 3)
+
+- Confirmed lazy chunks for landing / login / profile / payment; provider page correctly in the entry chunk; `NotFound` present.
+- **`preconnect`** to the API/uploads origin added to `index.html` (single origin in dev; comment notes to repoint for prod).
+
+### 5. Mobile & RTL QA checklist — **run on a real phone against the LAN backend**
+
+| # | Check | Expected | Pass/Fail |
+| --- | --- | --- | --- |
+| 1 | Sticky reserve bar + hold sheet with safe-area inset (notched phone) | Bar/sheet clear the home indicator; content not clipped | ☐ |
+| 2 | OTP field autofill | `one-time-code` offers the SMS code; auto-submits at 5 digits | ☐ |
+| 3 | `tel:` links (success page + profile reservation) | Tapping opens the dialer with the provider number | ☐ |
+| 4 | Hour-grid scroll | Smooth momentum scroll; top/bottom fades render | ☐ |
+| 5 | Sheet over on-screen keyboard (OTP/dispute) | Inputs stay visible above the keyboard | ☐ |
+| 6 | Long provider name / bio | Ellipsis/wrap, no overflow or layout break | ☐ |
+| 7 | Persian digits everywhere | No Latin digits leak (prices, times, countdown, counts) | ☐ |
+| 8 | Error boundary | Force a render throw → recovery card + reload works | ☐ |
+| 9 | Offline error | Stop backend → «ارتباط با اینترنت…» message shows with retry | ☐ |
+
+### 6. Lighthouse (mobile, built `yarn preview` + local backend) — **to fill after run**
+
+| Page | Performance (target) | Accessibility (target) | Notes |
+| --- | --- | --- | --- |
+| `/` (landing) | ____ (≥ 95) | ____ (≥ 95) | |
+| `/{username}` (provider) | ____ (≥ 90) | ____ (≥ 95) | |
+
+> Watch item flagged for the provider page: the above-the-fold avatar in `ProfileCard` uses `loading="lazy"`; if Lighthouse reports it as the LCP element, switch that one image to eager. Otherwise no action.
+
+### Files changed
+
+`src/components/ErrorBoundary.tsx` (new); `src/main.tsx`; `src/app/App.tsx`; `src/api/errors.ts`; `src/api/http.ts`; `src/lib/strings.ts`; `src/styles/theme.css`; `src/features/booking/HoldSheet.tsx`; `src/features/provider-profile/{HourGrid,ProviderPage}.tsx`; `src/features/auth/CodeStep.tsx`; `src/features/account/ReservationItem.tsx`; `index.html`.

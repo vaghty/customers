@@ -65,14 +65,18 @@ export function CodeStep({
         {strings.auth.verifyCode}
       </Button>
       <div className="flex items-center justify-between text-[0.82rem] text-[--color-text-faint]">
-        <button type="button" onClick={onEditPhone} className="underline underline-offset-2">
+        <button
+          type="button"
+          onClick={onEditPhone}
+          className="rounded-sm underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
+        >
           {strings.auth.editPhone}
         </button>
         <button
           type="button"
           onClick={() => void onResend()}
           disabled={resendSeconds > 0}
-          className="underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+          className="rounded-sm underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:no-underline disabled:opacity-60"
         >
           {resendSeconds > 0
             ? strings.auth.resendCountdown(faDigits(resendSeconds))

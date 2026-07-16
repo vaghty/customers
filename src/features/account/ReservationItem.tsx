@@ -36,7 +36,7 @@ export function ReservationItem({ item, onCancel, onReportNoShow, onDispute }: R
       <div className="flex items-start justify-between gap-3">
         <Link
           href={`/${item.providerUsername}`}
-          className="text-[0.98rem] font-bold text-text underline-offset-2 hover:underline"
+          className="rounded-sm text-[0.98rem] font-bold text-text underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
         >
           {item.providerDisplayName}
         </Link>

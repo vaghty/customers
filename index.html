@@ -5,6 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#050705" />
+    <!-- Warm the API + uploads connection (same origin in dev). For production,
+         repoint to the real API/uploads origin(s) from VITE_API_BASE_URL /
+         VITE_UPLOADS_BASE_URL. crossorigin also covers the uploads images. -->
+    <link rel="preconnect" href="http://localhost:3000" crossorigin />
     <meta
       name="description"
       content="اورانیوم؛ رزرو آنلاین نوبت با تقویم زنده و پرداخت آنلاین — بدون تماس تلفنی و بدون منشی."

@@ -123,14 +123,17 @@ export function HourGrid({
             case 'held':
               slotClass += ' bg-held-bg font-bold text-held';
               content = strings.booking.slotHeldLabel;
+              ariaLabel = `${time}، ${strings.booking.slotHeldLabel}`;
               break;
             case 'reserved':
               slotClass += ' bg-reserved-bg font-bold text-reserved';
               content = strings.booking.slotReservedLabel;
+              ariaLabel = `${time}، ${strings.booking.slotReservedLabel}`;
               break;
             case 'inactive':
               slotClass += ' u-hatch font-semibold text-inactive-text';
               content = strings.booking.slotInactiveLabel;
+              ariaLabel = `${time}، ${strings.booking.slotInactiveLabel}`;
               break;
             case 'selected':
               slotClass += ' border border-accent/45 bg-accent-wash font-bold text-accent-hover';
@@ -162,7 +165,13 @@ export function HourGrid({
               {rowChildren}
             </button>
           ) : (
-            <div key={row.index} data-index={row.index} className={rowClass}>
+            <div
+              key={row.index}
+              data-index={row.index}
+              className={rowClass}
+              role="img"
+              aria-label={ariaLabel}
+            >
               {rowChildren}
             </div>
           );

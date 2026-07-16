@@ -15,6 +15,7 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'TOO_MANY_REQUESTS'
+  | 'NETWORK_ERROR'
   | 'UNKNOWN';
 
 // `& {}` keeps the ErrorCode literals suggested by editor autocomplete

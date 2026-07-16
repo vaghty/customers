@@ -9,7 +9,11 @@ const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const ProfilePage = lazy(() => import('@/features/account/ProfilePage'));
 const PaymentSuccessPage = lazy(() => import('@/features/booking/PaymentSuccessPage'));
 const PaymentFailurePage = lazy(() => import('@/features/booking/PaymentFailurePage'));
-const Gallery = lazy(() => import('@/dev/Gallery').then((m) => ({ default: m.Gallery })));
+// Dev-only primitives gallery. Guarding the import in a statically-false
+// branch lets Rollup drop the chunk entirely from production builds.
+const Gallery = import.meta.env.DEV
+  ? lazy(() => import('@/dev/Gallery').then((m) => ({ default: m.Gallery })))
+  : null;
 
 function RouteFallback() {
   return (
@@ -28,7 +32,7 @@ export function App() {
         <Route path="/profile" component={ProfilePage} />
         <Route path="/payment/success" component={PaymentSuccessPage} />
         <Route path="/payment/failure" component={PaymentFailurePage} />
-        <Route path="/dev/gallery" component={Gallery} />
+        {import.meta.env.DEV && Gallery && <Route path="/dev/gallery" component={Gallery} />}
         <Route path="/:username" component={ProviderPage} />
         <Route path="*" component={NotFound} />
       </Switch>

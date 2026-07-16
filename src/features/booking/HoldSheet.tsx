@@ -78,7 +78,7 @@ export function HoldSheet({
   return (
     <Sheet open={open} onClose={onCancel} title={strings.hold.title}>
       {isExpired ? (
-        <p className="py-2 text-center text-[0.95rem] font-bold text-reserved">
+        <p role="alert" className="py-2 text-center text-[0.95rem] font-bold text-reserved">
           {strings.errors.HOLD_EXPIRED}
         </p>
       ) : (
@@ -91,14 +91,23 @@ export function HoldSheet({
             {formatDuration(hold.totalDurationMin)} · {formatToman(hold.totalPriceRial)}
           </p>
           {hold.expiresAt && (
-            <p
-              className={[
-                'text-[0.85rem] font-bold [font-variant-numeric:tabular-nums]',
-                isWarning ? 'text-reserved' : 'text-held',
-              ].join(' ')}
-            >
-              {strings.hold.countdownSuffix(formatCountdown(remaining))}
-            </p>
+            <>
+              {/* Visible ticking value is hidden from SR to avoid a per-second
+                  announcement; the live region below announces one milestone. */}
+              <p
+                role="timer"
+                aria-hidden="true"
+                className={[
+                  'text-[0.85rem] font-bold [font-variant-numeric:tabular-nums]',
+                  isWarning ? 'text-reserved' : 'text-held',
+                ].join(' ')}
+              >
+                {strings.hold.countdownSuffix(formatCountdown(remaining))}
+              </p>
+              <span className="sr-only" aria-live="polite">
+                {isWarning ? strings.hold.warningAnnouncement : ''}
+              </span>
+            </>
           )}
           <div className="mt-2 flex gap-3">
             <Button

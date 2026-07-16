@@ -6,6 +6,9 @@ export const strings = {
     loading: 'در حال بارگذاری…',
     notFoundTitle: 'صفحه پیدا نشد',
     notFoundDescription: 'آدرسی که وارد کردید وجود ندارد.',
+    appErrorTitle: 'مشکلی پیش آمد',
+    appErrorDescription: 'برنامه با خطای غیرمنتظره‌ای روبه‌رو شد. صفحه را دوباره بارگذاری کنید.',
+    reload: 'بارگذاری دوباره',
   },
   auth: {
     loginTitle: 'ورود به حساب',
@@ -37,6 +40,7 @@ export const strings = {
     FORBIDDEN: 'اجازه دسترسی ندارید.',
     NOT_FOUND: 'موردی یافت نشد.',
     TOO_MANY_REQUESTS: 'درخواست‌های زیادی ثبت شده. کمی صبر کنید.',
+    NETWORK_ERROR: 'ارتباط با اینترنت برقرار نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.',
     UNKNOWN: 'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.',
   },
   provider: {
@@ -87,6 +91,7 @@ export const strings = {
   hold: {
     title: 'خلاصه رزرو',
     countdownSuffix: (mmss: string) => `${mmss} تا پایان مهلت پرداخت`,
+    warningAnnouncement: 'کمتر از دو دقیقه تا پایان مهلت پرداخت باقی مانده است.',
     payButton: 'پرداخت',
     payingButton: 'در حال انتقال به درگاه…',
     cancelButton: 'انصراف',

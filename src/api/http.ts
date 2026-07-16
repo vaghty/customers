@@ -49,8 +49,11 @@ async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> 
       signal: options.signal,
     });
   } catch {
+    // Network failure / offline / DNS / CORS — also caught here on an
+    // intentional AbortController.abort(); callers guard on signal.aborted
+    // before surfacing, so an aborted request never reaches the UI.
     throw new ApiError({
-      code: 'UNKNOWN',
+      code: 'NETWORK_ERROR',
       status: 0,
       message: 'ارتباط با سرور برقرار نشد.',
     });
