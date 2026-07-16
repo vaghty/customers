@@ -1,0 +1,37 @@
+export type ErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'OTP_INVALID'
+  | 'OTP_EXPIRED'
+  | 'OTP_MAX_ATTEMPTS'
+  | 'OTP_RATE_LIMITED'
+  | 'REFRESH_TOKEN_INVALID'
+  | 'PROVIDER_NOT_FOUND'
+  | 'DATE_OUT_OF_RANGE'
+  | 'SLOT_UNAVAILABLE'
+  | 'SERVICE_NOT_AVAILABLE'
+  | 'HOLD_EXPIRED'
+  | 'INVALID_STATE_TRANSITION'
+  | 'CANCEL_WINDOW_CLOSED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'TOO_MANY_REQUESTS'
+  | 'UNKNOWN';
+
+export class ApiError extends Error {
+  readonly code: ErrorCode | string;
+  readonly status: number;
+  readonly details?: string[];
+
+  constructor(params: {
+    code: ErrorCode | string;
+    status: number;
+    message: string;
+    details?: string[];
+  }) {
+    super(params.message);
+    this.name = 'ApiError';
+    this.code = params.code;
+    this.status = params.status;
+    this.details = params.details;
+  }
+}
