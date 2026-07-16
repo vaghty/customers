@@ -229,6 +229,33 @@
     box-shadow: 0 0 0 3px var(--color-accent-wash);
   }
 
+  /* ---- Text input ---- */
+  .u-input {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem;
+    transition:
+      border-color 0.15s var(--ease),
+      box-shadow 0.15s var(--ease);
+  }
+  .u-input::placeholder {
+    color: var(--color-text-faint);
+  }
+  .u-input:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-wash);
+  }
+  .u-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   /* ---- Bottom sheet ---- */
   .u-sheet-backdrop {
     position: fixed;

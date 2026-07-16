@@ -17,13 +17,17 @@ export type ErrorCode =
   | 'TOO_MANY_REQUESTS'
   | 'UNKNOWN';
 
+// `& {}` keeps the ErrorCode literals suggested by editor autocomplete
+// without TS collapsing the union down to plain `string`.
+type ErrorCodeOrString = ErrorCode | (string & {});
+
 export class ApiError extends Error {
-  readonly code: ErrorCode | string;
+  readonly code: ErrorCodeOrString;
   readonly status: number;
   readonly details?: string[];
 
   constructor(params: {
-    code: ErrorCode | string;
+    code: ErrorCodeOrString;
     status: number;
     message: string;
     details?: string[];

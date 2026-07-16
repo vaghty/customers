@@ -2,6 +2,21 @@ export const strings = {
   common: {
     retry: 'تلاش دوباره',
     loading: 'در حال بارگذاری…',
+    notFoundTitle: 'صفحه پیدا نشد',
+    notFoundDescription: 'آدرسی که وارد کردید وجود ندارد.',
+  },
+  auth: {
+    loginTitle: 'ورود به حساب',
+    phoneLabel: 'شماره موبایل',
+    phonePlaceholder: '۰۹۱۲۳۴۵۶۷۸۹',
+    phoneInvalid: 'شماره موبایل را درست وارد کنید.',
+    requestCode: 'دریافت کد',
+    codeLabel: 'کد تأیید',
+    codeHint: (phone: string) => `کد ارسال‌شده به ${phone} را وارد کنید.`,
+    verifyCode: 'تأیید کد',
+    resend: 'ارسال دوباره کد',
+    resendCountdown: (seconds: string) => `ارسال دوباره تا ${seconds} ثانیه دیگر`,
+    editPhone: 'ویرایش شماره',
   },
   errors: {
     VALIDATION_ERROR: 'اطلاعات وارد شده معتبر نیست.',

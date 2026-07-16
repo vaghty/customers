@@ -8,19 +8,39 @@ import { Spinner } from '@/components/Spinner';
 import { Toast } from '@/components/Toast';
 import { ErrorState } from '@/components/ErrorState';
 import { EmptyState } from '@/components/EmptyState';
+import { useSession } from '@/auth/session';
 
 /**
- * TEMPORARY dev-only gallery (Phase 1 acceptance). Renders every primitive
- * for side-by-side comparison with html/provider-profile.html. Replaced by
- * the real router in Phase 4.
+ * TEMPORARY dev-only gallery (Phase 1 acceptance), reachable at /dev/gallery.
+ * Renders every primitive for side-by-side comparison with
+ * html/provider-profile.html, plus a Session debug section (Phase 3) for
+ * manually exercising session restore/logout before /profile exists.
  */
 export function Gallery() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [checked, setChecked] = useState(true);
+  const session = useSession();
 
   return (
     <div className="mx-auto grid max-w-[720px] gap-[1.1rem] p-[clamp(1rem,4vw,2.5rem)]">
+      <Card delay={0} noAnimation>
+        <CardTitle>نشست (Session)</CardTitle>
+        <p className="text-[0.85rem] text-text-soft">
+          وضعیت: <span className="tabular-nums">{session.status}</span>
+        </p>
+        {session.client && (
+          <p className="mt-1 text-[0.85rem] text-text-soft">
+            {session.client.name ?? '(بدون نام)'} · {session.client.phone}
+          </p>
+        )}
+        {session.client && (
+          <Button variant="ghost" className="mt-3" onClick={() => void session.logout()}>
+            خروج از حساب
+          </Button>
+        )}
+      </Card>
+
       <Card delay={0.02}>
         <CardTitle>کارت شیشه‌ای</CardTitle>
         <p className="text-[0.9rem] text-text-soft">
