@@ -641,3 +641,65 @@ Hardening & polish executed against the Phase 0–7 build. `yarn lint` clean, `y
 ### Files changed
 
 `src/components/ErrorBoundary.tsx` (new); `src/main.tsx`; `src/app/App.tsx`; `src/api/errors.ts`; `src/api/http.ts`; `src/lib/strings.ts`; `src/styles/theme.css`; `src/features/booking/HoldSheet.tsx`; `src/features/provider-profile/{HourGrid,ProviderPage}.tsx`; `src/features/auth/CodeStep.tsx`; `src/features/account/ReservationItem.tsx`; `index.html`.
+
+---
+
+## Phase 9 results
+
+Testing & release executed. `yarn lint && yarn test && yarn build` is clean; the two
+browser-based verifications (manual E2E, Lighthouse) are run by the owner — the deliverable here
+is the runnable checklist, not driving it.
+
+### 1. Vitest suites — **64/64 passing** (5 suites)
+
+| Suite | File | Cases | Status |
+| --- | --- | --- | --- |
+| `format` | `src/lib/format.test.ts` | 17 | ✅ (added `toLatinDigits` block: +3) |
+| `time` | `src/lib/time.test.ts` | 11 | ✅ (unchanged) |
+| `slotMath` | `src/features/provider-profile/slotMath.test.ts` | 19 | ✅ (unchanged — already covers the interval-vs-grid edges; no QA regression surfaced to add) |
+| `http` | `src/api/http.test.ts` | 11 | ✅ **new** |
+| `useOtpFlow` | `src/features/auth/useOtpFlow.test.ts` | 6 | ✅ **new** |
+
+- **`http.ts`** — error parsing (server code/message/details, `UNKNOWN` fallback on unparseable
+  body, `NETWORK_ERROR`/status 0 on fetch failure), `204`→`undefined`, base-URL + `x-lang: fa`
+  headers, Bearer attach/omit, and the **single-flight refresh**: two parallel 401s → asserted
+  **exactly one** `/auth/refresh` call (+ 5 total fetches, rotated tokens stored), refresh-failure
+  → tokens cleared + `onAuthFailure` fired + original 401 rethrown, no-refresh-token and
+  non-auth-401 paths.
+- **`useOtpFlow`** — happy path (phone→code→verified, Persian-digit normalization), invalid phone
+  (no API call), wrong code (`OTP_INVALID`, stays on code step), rate-limited (`OTP_RATE_LIMITED`,
+  stays on phone), `OTP_MAX_ATTEMPTS` reset-to-phone, and the resend countdown (fake timers).
+
+### 2. Dependencies
+
+- Added **dev-only** test deps (owner-approved, roadmap §2): `@testing-library/react`,
+  `@testing-library/dom`, `jsdom`. The two DOM-needing suites opt in per-file via
+  `// @vitest-environment jsdom`; the pure suites stay in the fast node env (no `vite.config.ts`
+  change). Runtime `dependencies` remain exactly `react`, `react-dom`, `wouter` — **no bundle
+  impact** (`yarn build` sizes unchanged from Phase 8: provider route JS 69.24 + 9.09 = 78.33 kB
+  gzip, CSS 7.35 kB gzip — test files never enter the app graph).
+
+### 3. Release artifacts
+
+- `clients/docs/e2e-checklist.md` (**new**) — prerequisites + 10 scenario rows
+  (Steps/Expected/Result): booking happy path, second-browser concurrency race, hold expiry,
+  cancel within/after window, dispute, provider-no-show report, logout/login persistence,
+  payment failure, polling propagation, unknown-username 404. Cross-references the Phase 8
+  mobile/RTL + Lighthouse tables rather than duplicating them.
+- `clients/README.md` (**new**) — setup, the `:5173` requirement, env vars, scripts table,
+  architecture pointer + locked constraints, link back to this roadmap.
+- `clients/.env.example` — verified accurate (matches `src/lib/env.ts`); no change.
+- Playwright happy-path spec — intentionally **not** built (roadmap task 3 marks it optional).
+
+### 4. Owner-run (pending)
+
+- Execute `docs/e2e-checklist.md` against a seeded backend (`PAYMENT_PROVIDER=mock`) — every row
+  passing.
+- Lighthouse mobile per Phase 8 results §6; on-device mobile/RTL per §5.
+- Confirm the MVP definition of done (§1) end-to-end.
+
+### Files changed
+
+`src/api/http.test.ts` (new); `src/features/auth/useOtpFlow.test.ts` (new);
+`src/lib/format.test.ts`; `docs/e2e-checklist.md` (new); `README.md` (new); `package.json`
+(+3 dev deps).

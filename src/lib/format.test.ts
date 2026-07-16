@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { faDigits, formatCountdown, formatDuration, formatPhone, formatToman } from '@/lib/format';
+import {
+  faDigits,
+  formatCountdown,
+  formatDuration,
+  formatPhone,
+  formatToman,
+  toLatinDigits,
+} from '@/lib/format';
 
 describe('formatToman', () => {
   it('divides Rial by 10 and appends the toman label', () => {
@@ -36,6 +43,20 @@ describe('faDigits', () => {
 
   it('converts digits embedded in a mixed string', () => {
     expect(faDigits('09:30')).toBe('۰۹:۳۰');
+  });
+});
+
+describe('toLatinDigits', () => {
+  it('converts Persian digits to Latin', () => {
+    expect(toLatinDigits('۰۹۱۲۳۴۵۶۷۸۹')).toBe('09123456789');
+  });
+
+  it('converts Arabic-Indic digits to Latin', () => {
+    expect(toLatinDigits('٠٩١٢٣٤٥٦٧٨٩')).toBe('09123456789');
+  });
+
+  it('leaves Latin digits and surrounding characters untouched', () => {
+    expect(toLatinDigits('+98 ۹۱۲')).toBe('+98 912');
   });
 });
 
