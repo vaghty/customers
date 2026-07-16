@@ -5,17 +5,25 @@ import type {
   NextAvailableResponse,
 } from '@/api/types';
 
-export function getProvider(username: string): Promise<PublicProviderResponse> {
-  return request<PublicProviderResponse>(`/public/providers/${encodeURIComponent(username)}`);
+export function getProvider(
+  username: string,
+  options?: { signal?: AbortSignal },
+): Promise<PublicProviderResponse> {
+  return request<PublicProviderResponse>(
+    `/public/providers/${encodeURIComponent(username)}`,
+    { signal: options?.signal },
+  );
 }
 
 export function getAvailability(
   username: string,
   date: string,
+  options?: { signal?: AbortSignal },
 ): Promise<DayAvailabilityResponse> {
   const query = new URLSearchParams({ date });
   return request<DayAvailabilityResponse>(
     `/public/providers/${encodeURIComponent(username)}/availability?${query.toString()}`,
+    { signal: options?.signal },
   );
 }
 

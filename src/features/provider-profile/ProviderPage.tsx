@@ -1,0 +1,375 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RouteComponentProps } from 'wouter';
+import { Card, CardTitle } from '@/components/Card';
+import { ErrorState } from '@/components/ErrorState';
+import { Skeleton } from '@/components/Skeleton';
+import { Toast } from '@/components/Toast';
+import { ApiError } from '@/api/errors';
+import { getNextAvailable } from '@/api/public';
+import { addDays, tehranDateOf } from '@/lib/time';
+import { errorMessage, strings } from '@/lib/strings';
+import { DayNav } from '@/features/provider-profile/DayNav';
+import { HourGrid } from '@/features/provider-profile/HourGrid';
+import { JumpButton } from '@/features/provider-profile/JumpButton';
+import { Legend } from '@/features/provider-profile/Legend';
+import { ProfileCard } from '@/features/provider-profile/ProfileCard';
+import { ReserveBar } from '@/features/provider-profile/ReserveBar';
+import { ServicePicker } from '@/features/provider-profile/ServicePicker';
+import {
+  MAX_BOOKING_HORIZON_DAYS,
+  buildDayRows,
+  findFit,
+  rowIndexForInstant,
+} from '@/features/provider-profile/slotMath';
+import { useAvailability } from '@/features/provider-profile/useAvailability';
+import { useProvider } from '@/features/provider-profile/useProvider';
+
+const TOAST_DURATION_MS = 3500;
+const DEFAULT_DURATION_MIN = 30;
+const JUMP_MAX_DAY_ADVANCES = 7;
+
+interface Selection {
+  date: string;
+  rowIndex: number;
+}
+
+interface PendingJump {
+  targetDate: string;
+  anchorTime: string;
+  duration: number;
+  attemptsLeft: number;
+}
+
+interface ToastState {
+  message: string;
+  tone: 'default' | 'error';
+}
+
+type ProviderPageProps = RouteComponentProps<{ username: string }>;
+
+export default function ProviderPage({ params }: ProviderPageProps) {
+  const { username } = params;
+  const today = useMemo(() => tehranDateOf(new Date()), []);
+  const maxDate = useMemo(() => addDays(today, MAX_BOOKING_HORIZON_DAYS), [today]);
+
+  const [date, setDate] = useState(today);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<Set<string>>(() => new Set());
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [pendingJump, setPendingJump] = useState<PendingJump | null>(null);
+  const [jumping, setJumping] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const provider = useProvider(username);
+  const availability = useAvailability(username, date);
+
+  const showToast = useCallback((message: string, tone: ToastState['tone'] = 'default') => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    setToast({ message, tone });
+    toastTimeoutRef.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    },
+    [],
+  );
+
+  const services = useMemo(() => provider.data?.services ?? [], [provider.data]);
+  const selectedServices = useMemo(
+    () => services.filter((s) => selectedServiceIds.has(s.id)),
+    [services, selectedServiceIds],
+  );
+  const totalDurationMin = useMemo(
+    () => selectedServices.reduce((sum, s) => sum + s.durationMin, 0),
+    [selectedServices],
+  );
+  const totalPriceRial = useMemo(
+    () => selectedServices.reduce((sum, s) => sum + s.priceRial, 0),
+    [selectedServices],
+  );
+  const effectiveDurationMin = totalDurationMin || DEFAULT_DURATION_MIN;
+
+  const rows = useMemo(
+    () => (availability.data ? buildDayRows(availability.data, date) : []),
+    [availability.data, date],
+  );
+
+  const selectedStartTime = useMemo(() => {
+    if (!selection || selection.date !== date) return null;
+    return rows[selection.rowIndex]?.start ?? null;
+  }, [selection, date, rows]);
+
+  function handleChangeDate(nextDate: string) {
+    setDate(nextDate);
+    setSelection(null);
+  }
+
+  function handleToggleService(serviceId: string) {
+    const nextIds = new Set(selectedServiceIds);
+    if (nextIds.has(serviceId)) nextIds.delete(serviceId);
+    else nextIds.add(serviceId);
+    setSelectedServiceIds(nextIds);
+
+    if (selection && selection.date === date && availability.data) {
+      const nextDuration =
+        services.filter((s) => nextIds.has(s.id)).reduce((sum, s) => sum + s.durationMin, 0) ||
+        DEFAULT_DURATION_MIN;
+      const fit = findFit(rows, availability.data.free, selection.rowIndex, nextDuration);
+      if (fit !== selection.rowIndex) {
+        setSelection(null);
+        showToast(strings.booking.selectionClearedDuration, 'error');
+      }
+    }
+  }
+
+  function handleSelectRow(rowIndex: number) {
+    setSelection((current) => (current?.rowIndex === rowIndex ? null : { date, rowIndex }));
+  }
+
+  async function handleJump() {
+    if (jumping) return;
+    setJumping(true);
+    try {
+      const result = await getNextAvailable(username, effectiveDurationMin);
+      if (result.startTime === null) {
+        showToast(strings.booking.jumpNoSlotFound, 'error');
+        setJumping(false);
+        return;
+      }
+      const targetDate = tehranDateOf(new Date(result.startTime));
+      setSelection(null);
+      setPendingJump({
+        targetDate,
+        anchorTime: result.startTime,
+        duration: effectiveDurationMin,
+        attemptsLeft: JUMP_MAX_DAY_ADVANCES,
+      });
+      setDate(targetDate);
+    } catch (err) {
+      showToast(errorMessage(err instanceof ApiError ? err.code : 'UNKNOWN'), 'error');
+      setJumping(false);
+    }
+  }
+
+  function handleReserve() {
+    // Phase 5 creates the hold (POST /reservations) and opens HoldSheet/OtpSheet.
+  }
+
+  // Poll/refetch reconciliation: clear a selection that a background
+  // availability refresh shows is no longer free. Deferred a microtask so
+  // the state update isn't synchronous within the effect body (avoids
+  // cascading-render churn on every poll tick).
+  useEffect(() => {
+    if (!availability.data || !selection || selection.date !== date) return;
+    const snapshot = availability.data;
+    queueMicrotask(() => {
+      const freshRows = buildDayRows(snapshot, date);
+      const row = freshRows[selection.rowIndex];
+      const stillFits =
+        row?.state === 'free' &&
+        findFit(freshRows, snapshot.free, selection.rowIndex, effectiveDurationMin) ===
+          selection.rowIndex;
+      if (!stillFits) {
+        setSelection(null);
+        showToast(strings.booking.selectionClearedTaken, 'error');
+      }
+    });
+  }, [availability.data, date, effectiveDurationMin, selection, showToast]);
+
+  // Resolves a pending jump once its target day's availability lands,
+  // anchoring the scan at the server-confirmed instant with a cross-day
+  // fallback loop for the rare case a fit isn't reproducible locally.
+  // Deferred a microtask for the same reason as above.
+  useEffect(() => {
+    if (!pendingJump) return;
+    if (availability.error && !availability.data) {
+      const error = availability.error;
+      queueMicrotask(() => {
+        showToast(errorMessage(error.code), 'error');
+        setPendingJump(null);
+        setJumping(false);
+      });
+      return;
+    }
+    if (!availability.data || availability.loading) return;
+    if (date !== pendingJump.targetDate) return;
+    const snapshot = availability.data;
+
+    queueMicrotask(() => {
+      const freshRows = buildDayRows(snapshot, date);
+      const anchorIndex = rowIndexForInstant(freshRows, new Date(pendingJump.anchorTime));
+      let fit =
+        anchorIndex >= 0
+          ? findFit(freshRows, snapshot.free, anchorIndex, pendingJump.duration)
+          : null;
+      if (fit === null) {
+        fit = findFit(freshRows, snapshot.free, 0, pendingJump.duration);
+      }
+
+      if (fit !== null) {
+        setSelection({ date, rowIndex: fit });
+        setPendingJump(null);
+        setJumping(false);
+        return;
+      }
+
+      if (pendingJump.attemptsLeft <= 0) {
+        showToast(strings.booking.jumpNoSlotFound, 'error');
+        setPendingJump(null);
+        setJumping(false);
+        return;
+      }
+
+      const nextDate = addDays(date, 1);
+      setPendingJump({
+        ...pendingJump,
+        targetDate: nextDate,
+        attemptsLeft: pendingJump.attemptsLeft - 1,
+      });
+      setDate(nextDate);
+    });
+  }, [availability.data, availability.loading, availability.error, date, pendingJump, showToast]);
+
+  if (provider.error) {
+    const isNotFound = provider.error.code === 'PROVIDER_NOT_FOUND' || provider.error.status === 404;
+    return (
+      <main className="flex min-h-screen items-center justify-center p-[clamp(1rem,4vw,2.5rem)]">
+        <ErrorState
+          title={isNotFound ? strings.common.notFoundTitle : strings.provider.loadErrorTitle}
+          description={errorMessage(provider.error.code)}
+          onRetry={isNotFound ? undefined : provider.refetch}
+          retryLabel={isNotFound ? undefined : strings.common.retry}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen">
+      <div
+        className="mx-auto grid max-w-[1080px] gap-[1.1rem] p-[clamp(1rem,4vw,2.5rem)] pb-[calc(84px+1.5rem+env(safe-area-inset-bottom))] min-[960px]:grid-cols-[380px_1fr] min-[960px]:items-start min-[960px]:gap-[1.5rem] min-[960px]:[grid-template-areas:'profile_calendar'_'services_calendar']"
+      >
+        {provider.loading || !provider.data ? (
+          <ProfileCardSkeleton className="min-[960px]:[grid-area:profile]" delay={0.02} />
+        ) : (
+          <ProfileCard
+            provider={provider.data}
+            delay={0.02}
+            className="min-[960px]:[grid-area:profile]"
+          />
+        )}
+
+        {provider.loading || !provider.data ? (
+          <ServicePickerSkeleton className="min-[960px]:[grid-area:services]" delay={0.08} />
+        ) : (
+          <ServicePicker
+            services={provider.data.services}
+            selectedIds={selectedServiceIds}
+            onToggle={handleToggleService}
+            delay={0.08}
+            className="min-[960px]:[grid-area:services]"
+          />
+        )}
+
+        <Card delay={0.14} className="min-[960px]:[grid-area:calendar]">
+          <CardTitle>{strings.booking.calendarCardTitle}</CardTitle>
+          <DayNav date={date} minDate={today} maxDate={maxDate} onChangeDate={handleChangeDate} />
+          <JumpButton
+            totalDurationMin={totalDurationMin}
+            loading={jumping}
+            onJump={() => {
+              void handleJump();
+            }}
+          />
+          {availability.error && !availability.data ? (
+            <ErrorState
+              title={strings.provider.loadErrorTitle}
+              description={errorMessage(availability.error.code)}
+              onRetry={availability.refetch}
+              retryLabel={strings.common.retry}
+            />
+          ) : availability.loading || !availability.data ? (
+            <HourGridSkeleton />
+          ) : (
+            <HourGrid
+              rows={rows}
+              date={date}
+              selection={selection}
+              selectionDurationMin={effectiveDurationMin}
+              onSelectRow={handleSelectRow}
+            />
+          )}
+          <Legend />
+        </Card>
+      </div>
+
+      <ReserveBar
+        selectedServiceCount={selectedServices.length}
+        totalDurationMin={totalDurationMin}
+        totalPriceRial={totalPriceRial}
+        selectedTime={selectedStartTime}
+        onReserve={handleReserve}
+      />
+
+      {toast && <Toast message={toast.message} tone={toast.tone} />}
+    </div>
+  );
+}
+
+interface SkeletonCardProps {
+  className?: string;
+  delay?: number;
+}
+
+function ProfileCardSkeleton({ className, delay }: SkeletonCardProps) {
+  return (
+    <Card className={className} delay={delay}>
+      <div className="flex items-start gap-4">
+        <Skeleton circle className="h-[3.6rem] w-[3.6rem] flex-none" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <Skeleton className="h-[1.2rem] w-[60%]" />
+          <Skeleton className="h-[0.85rem] w-[40%]" />
+          <Skeleton className="h-[0.8rem] w-[50%]" />
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">
+        <Skeleton className="h-[0.88rem] w-full" />
+        <Skeleton className="h-[0.88rem] w-[80%]" />
+      </div>
+      <div className="mt-[1.1rem] flex gap-2">
+        <Skeleton className="aspect-square flex-1 rounded-sm" />
+        <Skeleton className="aspect-square flex-1 rounded-sm" />
+        <Skeleton className="aspect-square flex-1 rounded-sm" />
+      </div>
+    </Card>
+  );
+}
+
+function ServicePickerSkeleton({ className, delay }: SkeletonCardProps) {
+  return (
+    <Card className={className} delay={delay}>
+      <CardTitle>{strings.services.cardTitle}</CardTitle>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex items-center gap-[0.7rem] py-[0.7rem]">
+          <Skeleton className="h-[1.15rem] w-[1.15rem] rounded-[5px]" />
+          <Skeleton className="h-[0.92rem] flex-1" />
+          <Skeleton className="h-[0.82rem] w-[3rem]" />
+          <Skeleton className="h-[0.92rem] w-[6rem]" />
+        </div>
+      ))}
+      <Skeleton className="mt-[0.9rem] h-[0.85rem] w-[50%]" />
+    </Card>
+  );
+}
+
+function HourGridSkeleton() {
+  return (
+    <div className="max-h-[340px] overflow-hidden min-[960px]:max-h-[480px]">
+      {Array.from({ length: 10 }, (_, i) => (
+        <Skeleton key={i} className="my-[0.16rem] ms-[3.3rem] h-[1.6rem] rounded-[8px]" />
+      ))}
+    </div>
+  );
+}

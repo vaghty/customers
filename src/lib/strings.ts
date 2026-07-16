@@ -1,3 +1,5 @@
+import type { ProviderCategory } from '@/api/types';
+
 export const strings = {
   common: {
     retry: 'تلاش دوباره',
@@ -36,6 +38,51 @@ export const strings = {
     NOT_FOUND: 'موردی یافت نشد.',
     TOO_MANY_REQUESTS: 'درخواست‌های زیادی ثبت شده. کمی صبر کنید.',
     UNKNOWN: 'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.',
+  },
+  provider: {
+    categoryLabel: {
+      barber: 'آرایشگر مردانه',
+      tattoo_artist: 'تتوآرتیست',
+      makeup_artist: 'میکاپ‌آرتیست',
+      other: 'متخصص',
+    } satisfies Record<ProviderCategory, string>,
+    loadErrorTitle: 'مشکلی در بارگذاری این صفحه پیش آمد',
+    avatarAlt: (name: string) => `تصویر ${name}`,
+    portfolioAlt: (name: string, index: string) => `نمونه‌کار ${index} ${name}`,
+  },
+  services: {
+    cardTitle: 'خدمات',
+    selectPrompt: 'برای شروع یک خدمت انتخاب کنید',
+    countSelected: (count: string) => `${count} خدمت انتخاب شده`,
+  },
+  booking: {
+    calendarCardTitle: 'انتخاب زمان',
+    dayNavPrev: 'روز قبل',
+    dayNavNext: 'روز بعد',
+    jumpDefault: 'برو به اولین زمان آزاد',
+    jumpWithDuration: (duration: string) => `برو به اولین ${duration} آزاد`,
+    jumpNoSlotFound: 'زمان آزادی پیدا نشد',
+    slotFreeHint: 'برای انتخاب بزنید',
+    slotFreeAriaLabel: (time: string) => `${time}، آزاد، برای انتخاب بزنید`,
+    slotSelectedAriaLabel: (time: string) => `${time}، انتخاب شما، برای لغو بزنید`,
+    slotHeldLabel: 'در انتظار پرداخت',
+    slotReservedLabel: 'رزرو شده',
+    slotInactiveLabel: 'بسته',
+    slotSelectedLabel: (duration: string) => `${duration} شما`,
+    slotSelectedContinuation: '↳ ادامه',
+    legendFree: 'آزاد',
+    legendHeld: 'در انتظار پرداخت',
+    legendReserved: 'رزرو شده',
+    legendSelected: 'انتخاب شما',
+    legendInactive: 'بسته / غیرفعال',
+    selectionClearedDuration: 'زمان انتخابی با خدمات جدید هم‌خوانی ندارد',
+    selectionClearedTaken: 'این زمان همین الان گرفته شد',
+    reserveMetaNoSelection: 'زمانی انتخاب نشده',
+    reserveMetaAt: (time: string) => `انتخاب: ${time}`,
+    reserveButtonNeedBoth: 'انتخاب خدمت و زمان',
+    reserveButtonNeedTime: 'انتخاب زمان',
+    reserveButtonConfirm: (time: string) => `رزرو ${time}`,
+    loadingLabel: 'در حال بارگذاری زمان‌های آزاد…',
   },
 } as const;
 

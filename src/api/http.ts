@@ -8,6 +8,7 @@ interface RequestOptions {
   method?: Method;
   body?: unknown;
   auth?: boolean;
+  signal?: AbortSignal;
 }
 
 interface ErrorResponseBody {
@@ -45,6 +46,7 @@ async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> 
       method: options.method ?? 'GET',
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: options.signal,
     });
   } catch {
     throw new ApiError({
