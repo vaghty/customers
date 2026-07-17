@@ -1,6 +1,6 @@
-# Uranium Clients App — MVP Execution Roadmap
+# Vaghty Clients App — MVP Execution Roadmap
 
-This is the authoritative build plan for the **clients frontend** (`uranium.com`) — the public, mobile-first booking app where clients browse a provider's page, pick services and a time slot, pay, and manage their reservations.
+This is the authoritative build plan for the **clients frontend** (`vaghty.com`) — the public, mobile-first booking app where clients browse a provider's page, pick services and a time slot, pay, and manage their reservations.
 
 **Audience:** coding agents executing the build phase by phase. Every phase has an objective, ordered tasks, files to create, and acceptance criteria that must pass before moving on. Appendix A contains the full backend API contract (verified against `backend/src` — do not open backend code, everything you need is here). Appendix B contains the design tokens extracted from the approved mockups. Appendix D contains the coding conventions that apply to every phase.
 
@@ -12,7 +12,7 @@ This is the authoritative build plan for the **clients frontend** (`uranium.com`
 
 ## 1. Product summary & scope
 
-Uranium gives appointment-based professionals (barbers, therapists, makeup artists, …) a personal booking link `uranium.com/{username}` with a live daily calendar and upfront payment. This app is the client-facing side. The backend (NestJS, `backend/`) is complete for everything this MVP needs and runs locally at `http://localhost:3000`.
+Vaghty gives appointment-based professionals (barbers, therapists, makeup artists, …) a personal booking link `vaghty.com/{username}` with a live daily calendar and upfront payment. This app is the client-facing side. The backend (NestJS, `backend/`) is complete for everything this MVP needs and runs locally at `http://localhost:3000`.
 
 ### Routes (complete list)
 
@@ -29,7 +29,7 @@ The two `/payment/*` routes are required because the backend's payment callback 
 
 ### MVP definition of done
 
-A client on a phone can: open `uranium.com/{username}` of a seeded, approved provider → see profile, services, and today's timetable → select services (durations & prices summing live) → pick a free slot (or jump to the next fitting one) → log in via OTP mid-flow → get a 10-minute hold with a visible countdown → pay through the (mock or sandbox Zarinpal) gateway → land on the success page → see the provider's phone number → find the reservation in `/profile` history → cancel it within the allowed window. Entirely in Persian, RTL, and within the performance budget below.
+A client on a phone can: open `vaghty.com/{username}` of a seeded, approved provider → see profile, services, and today's timetable → select services (durations & prices summing live) → pick a free slot (or jump to the next fitting one) → log in via OTP mid-flow → get a 10-minute hold with a visible countdown → pay through the (mock or sandbox Zarinpal) gateway → land on the success page → see the provider's phone number → find the reservation in `/profile` history → cancel it within the allowed window. Entirely in Persian, RTL, and within the performance budget below.
 
 ---
 
@@ -144,11 +144,11 @@ Dependency direction (enforced by review): `features → components/lib/api/auth
 **Objective:** a running empty app on `http://localhost:5173` with Tailwind v4, strict TS, lint/format, and env config.
 
 **Tasks**
-1. Scaffold Vite in `clients/` (it already contains `docs/` and an empty `src/` — scaffold in a temp dir and move files in, or run `yarn create vite . --template react-swc-ts` and merge): `package.json` (`"name": "uranium-clients"`), `index.html`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`.
+1. Scaffold Vite in `clients/` (it already contains `docs/` and an empty `src/` — scaffold in a temp dir and move files in, or run `yarn create vite . --template react-swc-ts` and merge): `package.json` (`"name": "vaghty-clients"`), `index.html`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`.
 2. `vite.config.ts`: `@vitejs/plugin-react-swc`, `tailwindcss()` from `@tailwindcss/vite`, `server: { port: 5173, strictPort: true }`.
 3. `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, path alias `@/* → src/*`.
 4. ESLint flat config (typescript-eslint recommended-type-checked + react-hooks) + Prettier. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `test`.
-5. `index.html`: `<html lang="fa" dir="rtl">`, `<title>اورانیوم — رزرو آنلاین نوبت</title>`, viewport meta, `<meta name="description">` (fa), static OG tags (site name, generic description, theme-color `#050705`), preload for the two font files.
+5. `index.html`: `<html lang="fa" dir="rtl">`, `<title>وقتی — رزرو آنلاین نوبت</title>`, viewport meta, `<meta name="description">` (fa), static OG tags (site name, generic description, theme-color `#050705`), preload for the two font files.
 6. `.env.example` + `.env`:
    ```
    VITE_API_BASE_URL=http://localhost:3000/api/v1
@@ -192,7 +192,7 @@ Dependency direction (enforced by review): `features → components/lib/api/auth
 **Tasks**
 1. `api/errors.ts`: `ErrorCode` string-literal union (Appendix A.7), `ApiError extends Error { code: ErrorCode | string; status: number; details?: string[] }`.
 2. `api/types.ts`: every request/response interface from Appendix A, named exactly as there (`PublicProviderResponse`, `DayAvailabilityResponse`, `CreateReservationResponse`, …).
-3. `auth/tokenStore.ts`: module-scoped `accessToken` (memory only); `refreshToken` persisted in `localStorage` key `uranium.rt`; `set/get/clear` helpers. Document the XSS trade-off in a comment.
+3. `auth/tokenStore.ts`: module-scoped `accessToken` (memory only); `refreshToken` persisted in `localStorage` key `vaghty.rt`; `set/get/clear` helpers. Document the XSS trade-off in a comment.
 4. `api/http.ts`: `request<T>(path, { method, body, auth })` →
    - prefixes `VITE_API_BASE_URL`, sets `content-type: application/json` and `x-lang: fa`;
    - injects `Authorization: Bearer` when `auth: true`;
@@ -301,7 +301,7 @@ backend verifies & 302-redirects browser to:
 ```
 
 **Tasks**
-1. `booking/pendingReservation.ts`: `save(id)` / `take(): string | null` on localStorage key `uranium.pendingReservation` (cleared on read).
+1. `booking/pendingReservation.ts`: `save(id)` / `take(): string | null` on localStorage key `vaghty.pendingReservation` (cleared on read).
 2. Reserve handler in `ProviderPage`: if anonymous → open `OtpSheet`, then continue automatically. `createHold({ providerUsername, serviceIds, startTime: rowStartUTC.toISOString() })`.
    - `SLOT_UNAVAILABLE` (409) → toast «این زمان دیگر آزاد نیست», clear selection, `refetch()` immediately.
    - `SERVICE_NOT_AVAILABLE` → toast + refetch provider (service list changed).
@@ -348,7 +348,7 @@ backend verifies & 302-redirects browser to:
 **Objective:** lightweight Persian intro page per `docs/clients.txt`: complete product information, single client login path, session-aware header.
 
 **Tasks**
-1. `LandingPage.tsx` (lazy): header with wordmark «اورانیوم» + auth slot: anonymous → «ورود» primary button → `/login`; authenticated → «حساب من» (name or phone) → `/profile`. (Session-aware per clients.txt.)
+1. `LandingPage.tsx` (lazy): header with wordmark «وقتی» + auth slot: anonymous → «ورود» primary button → `/login`; authenticated → «حساب من» (name or phone) → `/profile`. (Session-aware per clients.txt.)
 2. Hero: the one-liner recast in fa (link رزرو شخصی، تقویم زنده، پرداخت آنلاین، بدون تلفن و منشی) + primary CTA «ورود با شماره موبایل».
 3. «چطور کار می‌کند» — 3 steps mirroring the mockup's zone-7 strip (📱 انتخاب خدمت و زمان → 💳 پرداخت آنلاین → ☎ دریافت اطلاعات تماس), built with Cards.
 4. Short feature grid (upfront payment & slot protection · live timetable · cancellation rules summary · SMS notifications) — static content, from `strings.ts`.

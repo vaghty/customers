@@ -175,7 +175,7 @@ export const strings = {
     disputeSuccessToast: 'اعتراض شما ثبت شد.',
   },
   landing: {
-    wordmark: 'اورانیوم',
+    wordmark: 'وقتی',
     loginCta: 'ورود',
     heroHeadline: 'رزرو شخصی، تقویم زنده، پرداخت آنلاین',
     heroSubline: 'بدون تماس تلفنی، بدون منشی — نوبت‌دهی که خودش کار می‌کند.',
@@ -189,7 +189,7 @@ export const strings = {
     featureLiveCalendar: 'تقویم زنده و همیشه به‌روز',
     featureCancellationRules: 'قوانین شفاف لغو و عدم مراجعه',
     featureSmsNotifications: 'اطلاع‌رسانی پیامکی',
-    footerText: 'اورانیوم — رزرو آنلاین نوبت',
+    footerText: 'وقتی — رزرو آنلاین نوبت',
     footerLinkPrivacy: 'حریم خصوصی',
     footerLinkTerms: 'قوانین و مقررات',
   },

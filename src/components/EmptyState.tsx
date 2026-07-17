@@ -15,7 +15,7 @@ interface EmptyStateProps {
  */
 export function EmptyState({ title, description, icon, action }: EmptyStateProps) {
   return (
-    <div className="u-card flex flex-col items-center gap-3 text-center">
+    <div className="vg-card flex flex-col items-center gap-3 text-center">
       {icon}
       <p className="text-[0.98rem] font-bold text-text">{title}</p>
       {description && (

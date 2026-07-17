@@ -1,4 +1,4 @@
-# Uranium Clients — Manual E2E Checklist
+# Vaghty Clients — Manual E2E Checklist
 
 The scripted end-to-end pass for the clients app (Phase 9, task 2). Run it against a live
 backend before any release. It proves the MVP **definition of done** (roadmap §1) end-to-end.

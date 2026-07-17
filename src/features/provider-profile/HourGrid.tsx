@@ -74,7 +74,7 @@ export function HourGrid({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[22px] bg-gradient-to-b from-card-solid to-transparent" />
       <div
         ref={scrollRef}
-        className="u-hours-scroll max-h-[340px] scroll-smooth overflow-y-auto min-[960px]:max-h-[480px]"
+        className="vg-hours-scroll max-h-[340px] scroll-smooth overflow-y-auto min-[960px]:max-h-[480px]"
       >
         {rows.map((row) => {
           const inSpan =
@@ -131,7 +131,7 @@ export function HourGrid({
               ariaLabel = `${time}، ${strings.booking.slotReservedLabel}`;
               break;
             case 'inactive':
-              slotClass += ' u-hatch font-semibold text-inactive-text';
+              slotClass += ' vg-hatch font-semibold text-inactive-text';
               content = strings.booking.slotInactiveLabel;
               ariaLabel = `${time}، ${strings.booking.slotInactiveLabel}`;
               break;

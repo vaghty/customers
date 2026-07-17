@@ -1,5 +1,5 @@
-const ACCESS_TOKEN_KEY = 'uranium.at';
-const REFRESH_TOKEN_KEY = 'uranium.rt';
+const ACCESS_TOKEN_KEY = 'vaghty.at';
+const REFRESH_TOKEN_KEY = 'vaghty.rt';
 
 // Both tokens are persisted in localStorage so the session survives a full page
 // reload without a refresh round-trip: the stored access token authenticates

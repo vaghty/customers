@@ -21,8 +21,11 @@
 }
 
 /* ------------------------------------------------------------------ *
- * Design tokens (Appendix B) — the single source of truth. Tailwind v4
- * exposes each as both a CSS variable and matching utilities
+ * Design tokens — the "Booking" surface (docs/design-system.md §4.1),
+ * sourced from that document's primitive scale (§3). Regenerate by hand
+ * on a palette change; update both files together, do not let this one
+ * drift silently out of sync with the canonical source.
+ * Tailwind v4 exposes each as both a CSS variable and matching utilities
  * (e.g. --color-accent → bg-accent / text-accent / border-accent;
  *  --radius-lg → rounded-lg).
  * ------------------------------------------------------------------ */
@@ -103,7 +106,7 @@
  * ------------------------------------------------------------------ */
 @layer components {
   /* ---- Glass card ---- */
-  .u-card {
+  .vg-card {
     background:
       linear-gradient(
         180deg,
@@ -122,12 +125,12 @@
   }
 
   /* Entrance: fade + 10px rise. Delay is supplied per-instance. */
-  .u-rise {
+  .vg-rise {
     opacity: 0;
-    animation: u-rise 0.5s var(--ease) forwards;
+    animation: vg-rise 0.5s var(--ease) forwards;
   }
 
-  .u-card-title {
+  .vg-card-title {
     margin: 0 0 0.9rem;
     font-size: 0.68rem;
     font-weight: 700;
@@ -137,7 +140,7 @@
   }
 
   /* ---- Buttons ---- */
-  .u-btn {
+  .vg-btn {
     font-family: var(--font-sans);
     font-weight: 700;
     border: none;
@@ -148,42 +151,42 @@
       background-color 0.15s var(--ease),
       opacity 0.15s var(--ease);
   }
-  .u-btn:disabled {
+  .vg-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .u-btn:focus-visible {
+  .vg-btn:focus-visible {
     outline: 2px solid var(--color-accent-hover);
     outline-offset: 2px;
   }
 
-  .u-btn-primary {
+  .vg-btn-primary {
     background: var(--color-accent);
     color: var(--color-accent-ink);
     box-shadow: 0 0 0 1px rgba(31, 168, 90, 0.3);
   }
-  .u-btn-primary:hover:not(:disabled) {
+  .vg-btn-primary:hover:not(:disabled) {
     background: var(--color-accent-hover);
     transform: translateY(-1px);
   }
-  .u-btn-primary:active:not(:disabled) {
+  .vg-btn-primary:active:not(:disabled) {
     transform: translateY(0) scale(0.98);
   }
 
-  .u-btn-ghost {
+  .vg-btn-ghost {
     background: transparent;
     color: var(--color-text);
     border: 1px solid var(--color-card-border);
   }
-  .u-btn-ghost:hover:not(:disabled) {
+  .vg-btn-ghost:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.05);
   }
-  .u-btn-ghost:active:not(:disabled) {
+  .vg-btn-ghost:active:not(:disabled) {
     transform: scale(0.98);
   }
 
   /* ---- Checkbox (port of .svc-native / .svc-check) ---- */
-  .u-checkbox-native {
+  .vg-checkbox-native {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -194,7 +197,7 @@
     white-space: nowrap;
     border: 0;
   }
-  .u-checkbox-box {
+  .vg-checkbox-box {
     position: relative;
     width: 1.15rem;
     height: 1.15rem;
@@ -206,7 +209,7 @@
       border-color 0.15s var(--ease),
       box-shadow 0.15s var(--ease);
   }
-  .u-checkbox-box::after {
+  .vg-checkbox-box::after {
     content: '✓';
     position: absolute;
     inset: 0;
@@ -218,19 +221,19 @@
     transform: scale(0);
     transition: transform 0.18s var(--ease);
   }
-  .u-checkbox-native:checked ~ .u-checkbox-box {
+  .vg-checkbox-native:checked ~ .vg-checkbox-box {
     background: var(--color-accent);
     border-color: var(--color-accent);
   }
-  .u-checkbox-native:checked ~ .u-checkbox-box::after {
+  .vg-checkbox-native:checked ~ .vg-checkbox-box::after {
     transform: scale(1);
   }
-  .u-checkbox-native:focus-visible ~ .u-checkbox-box {
+  .vg-checkbox-native:focus-visible ~ .vg-checkbox-box {
     box-shadow: 0 0 0 3px var(--color-accent-wash);
   }
 
   /* ---- Text input ---- */
-  .u-input {
+  .vg-input {
     width: 100%;
     font-family: var(--font-sans);
     font-size: 0.95rem;
@@ -243,30 +246,30 @@
       border-color 0.15s var(--ease),
       box-shadow 0.15s var(--ease);
   }
-  .u-input::placeholder {
+  .vg-input::placeholder {
     color: var(--color-text-faint);
   }
-  .u-input:focus-visible {
+  .vg-input:focus-visible {
     outline: none;
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px var(--color-accent-wash);
   }
-  .u-input:disabled {
+  .vg-input:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
   /* ---- Bottom sheet ---- */
-  .u-sheet-backdrop {
+  .vg-sheet-backdrop {
     position: fixed;
     inset: 0;
     z-index: 40;
     background: rgba(3, 5, 3, 0.6);
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
-    animation: u-fade 0.2s var(--ease) forwards;
+    animation: vg-fade 0.2s var(--ease) forwards;
   }
-  .u-sheet-panel {
+  .vg-sheet-panel {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
@@ -287,9 +290,9 @@
     border-start-start-radius: var(--radius-lg);
     border-start-end-radius: var(--radius-lg);
     box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.7);
-    animation: u-sheet-up 0.28s var(--ease) forwards;
+    animation: vg-sheet-up 0.28s var(--ease) forwards;
   }
-  .u-sheet-grip {
+  .vg-sheet-grip {
     width: 2.4rem;
     height: 0.28rem;
     margin: 0 auto 1rem;
@@ -298,7 +301,7 @@
   }
 
   /* ---- Skeleton / spinner / toast ---- */
-  .u-skeleton {
+  .vg-skeleton {
     background: linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.03),
@@ -306,18 +309,18 @@
       rgba(255, 255, 255, 0.03)
     );
     background-size: 200% 100%;
-    animation: u-shimmer 1.3s linear infinite;
+    animation: vg-shimmer 1.3s linear infinite;
     border-radius: var(--radius-sm);
   }
 
-  .u-spinner {
+  .vg-spinner {
     border-radius: 50%;
     border: 2px solid var(--color-card-border);
     border-top-color: var(--color-accent);
-    animation: u-spin 0.7s linear infinite;
+    animation: vg-spin 0.7s linear infinite;
   }
 
-  .u-toast {
+  .vg-toast {
     background:
       linear-gradient(
         180deg,
@@ -330,11 +333,11 @@
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-md);
     box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
-    animation: u-toast-in 0.24s var(--ease) forwards;
+    animation: vg-toast-in 0.24s var(--ease) forwards;
   }
 
   /* ---- Inactive/exception hatch fill (mockup) ---- */
-  .u-hatch {
+  .vg-hatch {
     background-color: var(--color-inactive-bg);
     background-image: repeating-linear-gradient(
       135deg,
@@ -344,23 +347,23 @@
   }
 
   /* ---- Hour-grid scroll panel: thin custom scrollbar (no Tailwind utility covers scrollbar pseudo-elements) ---- */
-  .u-hours-scroll {
+  .vg-hours-scroll {
     scrollbar-width: thin;
     scrollbar-color: rgba(110, 190, 140, 0.3) transparent;
   }
-  .u-hours-scroll::-webkit-scrollbar {
+  .vg-hours-scroll::-webkit-scrollbar {
     width: 6px;
   }
-  .u-hours-scroll::-webkit-scrollbar-track {
+  .vg-hours-scroll::-webkit-scrollbar-track {
     background: transparent;
   }
-  .u-hours-scroll::-webkit-scrollbar-thumb {
+  .vg-hours-scroll::-webkit-scrollbar-thumb {
     background: rgba(110, 190, 140, 0.28);
     border-radius: 3px;
   }
 
   /* ---- Sticky reserve bar (mockup .reserve-bar) ---- */
-  .u-reserve-bar {
+  .vg-reserve-bar {
     background: linear-gradient(
       180deg,
       rgba(7, 10, 7, 0.4),
@@ -372,7 +375,7 @@
   }
 
   /* ---- Avatar initials-disc fallback (mockup .avatar) ---- */
-  .u-avatar-fallback {
+  .vg-avatar-fallback {
     background: linear-gradient(155deg, var(--color-accent-hover), #0d5f34);
     color: var(--color-accent-ink);
   }
@@ -381,7 +384,7 @@
 /* ------------------------------------------------------------------ *
  * Keyframes
  * ------------------------------------------------------------------ */
-@keyframes u-rise {
+@keyframes vg-rise {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -391,7 +394,7 @@
     transform: translateY(0);
   }
 }
-@keyframes u-fade {
+@keyframes vg-fade {
   from {
     opacity: 0;
   }
@@ -399,7 +402,7 @@
     opacity: 1;
   }
 }
-@keyframes u-sheet-up {
+@keyframes vg-sheet-up {
   from {
     opacity: 0;
     transform: translateY(100%);
@@ -409,7 +412,7 @@
     transform: translateY(0);
   }
 }
-@keyframes u-toast-in {
+@keyframes vg-toast-in {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -419,7 +422,7 @@
     transform: translateY(0);
   }
 }
-@keyframes u-shimmer {
+@keyframes vg-shimmer {
   from {
     background-position: 200% 0;
   }
@@ -427,7 +430,7 @@
     background-position: -200% 0;
   }
 }
-@keyframes u-spin {
+@keyframes vg-spin {
   to {
     transform: rotate(360deg);
   }
@@ -443,7 +446,7 @@
     transition: none !important;
     animation: none !important;
   }
-  .u-rise {
+  .vg-rise {
     opacity: 1;
   }
 }

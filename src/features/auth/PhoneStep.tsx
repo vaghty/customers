@@ -29,7 +29,7 @@ export function PhoneStep({ onSubmit, submitting, error }: PhoneStepProps) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           disabled={submitting}
-          className="u-input text-start tabular-nums"
+          className="vg-input text-start tabular-nums"
         />
       </label>
       {error && (

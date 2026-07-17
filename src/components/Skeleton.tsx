@@ -14,7 +14,7 @@ export function Skeleton({ className, style, circle = false }: SkeletonProps) {
     <span
       aria-hidden="true"
       className={[
-        'u-skeleton block',
+        'vg-skeleton block',
         circle ? 'rounded-full' : '',
         className ?? '',
       ]

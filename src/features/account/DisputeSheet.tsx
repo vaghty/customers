@@ -50,7 +50,7 @@ export function DisputeSheet({ open, submitting, errorMessage, onSubmit, onClose
           disabled={submitting}
           maxLength={MAX_LENGTH}
           rows={4}
-          className="u-input min-h-[7rem] resize-none"
+          className="vg-input min-h-[7rem] resize-none"
         />
         {(validationError || errorMessage) && (
           <p role="alert" className="text-[0.82rem] text-reserved">

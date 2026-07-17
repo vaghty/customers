@@ -23,7 +23,7 @@ export function Legend() {
         {strings.booking.legendSelected}
       </span>
       <span className="flex items-center gap-2 text-[0.76rem] text-text-soft">
-        <i className={`${SWATCH_BASE} u-hatch border border-hair`} aria-hidden="true" />
+        <i className={`${SWATCH_BASE} vg-hatch border border-hair`} aria-hidden="true" />
         {strings.booking.legendInactive}
       </span>
     </div>

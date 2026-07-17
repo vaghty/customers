@@ -36,7 +36,7 @@ export function ProfileCard({ provider, delay, className }: ProfileCardProps) {
           />
         ) : (
           <div
-            className="u-avatar-fallback flex h-[3.6rem] w-[3.6rem] flex-none items-center justify-center rounded-full text-[1.3rem] font-bold"
+            className="vg-avatar-fallback flex h-[3.6rem] w-[3.6rem] flex-none items-center justify-center rounded-full text-[1.3rem] font-bold"
             aria-hidden="true"
           >
             {initialsOf(provider.displayName)}

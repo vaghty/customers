@@ -92,19 +92,19 @@ export function Sheet({ open, onClose, title, ariaLabel, children }: SheetProps)
 
   return createPortal(
     <>
-      <div className="u-sheet-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="vg-sheet-backdrop" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
-        className="u-sheet-panel"
+        className="vg-sheet-panel"
         role="dialog"
         aria-modal="true"
         aria-label={title ? undefined : ariaLabel}
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
       >
-        <div className="u-sheet-grip" aria-hidden="true" />
+        <div className="vg-sheet-grip" aria-hidden="true" />
         {title && (
-          <h2 id={titleId} className="u-card-title">
+          <h2 id={titleId} className="vg-card-title">
             {title}
           </h2>
         )}

@@ -53,7 +53,7 @@ export function CodeStep({
           value={value}
           onChange={(e) => handleChange(e.target.value)}
           disabled={submitting}
-          className="u-input text-center tracking-[0.4em] tabular-nums"
+          className="vg-input text-center tracking-[0.4em] tabular-nums"
         />
       </label>
       {error && (

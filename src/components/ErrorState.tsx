@@ -25,7 +25,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="u-card flex flex-col items-center gap-3 text-center"
+      className="vg-card flex flex-col items-center gap-3 text-center"
     >
       {icon}
       <p className="text-[0.98rem] font-bold text-text">{title}</p>

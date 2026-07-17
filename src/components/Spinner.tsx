@@ -10,7 +10,7 @@ interface SpinnerProps {
 export function Spinner({ size = 1.5, className, label }: SpinnerProps) {
   return (
     <span
-      className={['u-spinner inline-block', className ?? '']
+      className={['vg-spinner inline-block', className ?? '']
         .filter(Boolean)
         .join(' ')}
       style={{ width: `${size}rem`, height: `${size}rem` }}

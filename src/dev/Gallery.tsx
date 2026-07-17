@@ -124,7 +124,7 @@ export function Gallery() {
             انتخاب شما
           </span>
           <span className="flex items-center gap-2">
-            <i className="u-hatch inline-block h-[0.9rem] w-[0.9rem] flex-none rounded-[4px] border border-hair" />
+            <i className="vg-hatch inline-block h-[0.9rem] w-[0.9rem] flex-none rounded-[4px] border border-hair" />
             بسته
           </span>
         </div>

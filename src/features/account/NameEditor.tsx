@@ -70,7 +70,7 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
             maxLength={120}
             placeholder={strings.account.namePlaceholder}
             autoFocus
-            className="u-input"
+            className="vg-input"
           />
           {error && (
             <p role="alert" className="text-[0.8rem] text-reserved">

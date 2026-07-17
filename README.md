@@ -1,7 +1,7 @@
-# Uranium — Clients App
+# Vaghty — Clients App
 
-The public, mobile-first booking frontend for **Uranium** (`uranium.com`). A client opens a
-provider's link `uranium.com/{username}`, browses services and today's live timetable, picks a
+The public, mobile-first booking frontend for **Vaghty** (`vaghty.com`). A client opens a
+provider's link `vaghty.com/{username}`, browses services and today's live timetable, picks a
 slot, logs in via OTP, gets a 10-minute hold, pays, and manages reservations — entirely in
 Persian, RTL.
 

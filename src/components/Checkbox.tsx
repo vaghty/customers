@@ -22,8 +22,8 @@ export function Checkbox({ children, className, ...rest }: CheckboxProps) {
         .filter(Boolean)
         .join(' ')}
     >
-      <input type="checkbox" className="u-checkbox-native" {...rest} />
-      <span className="u-checkbox-box" aria-hidden="true" />
+      <input type="checkbox" className="vg-checkbox-native" {...rest} />
+      <span className="vg-checkbox-box" aria-hidden="true" />
       {children}
     </label>
   );

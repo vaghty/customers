@@ -1,5 +1,5 @@
-const RESERVATION_KEY = 'uranium.pendingReservation';
-const USERNAME_KEY = 'uranium.lastProviderUsername';
+const RESERVATION_KEY = 'vaghty.pendingReservation';
+const USERNAME_KEY = 'vaghty.lastProviderUsername';
 
 /** Called right before `window.location.assign(redirectUrl)` so the payment
  *  pages can recover the reservation id after the gateway redirect. */

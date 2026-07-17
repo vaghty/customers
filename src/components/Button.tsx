@@ -11,7 +11,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * Accent / hairline button primitive. Hover lift, active press, disabled
- * fade and focus-visible ring all live in the `.u-btn*` recipes so they
+ * fade and focus-visible ring all live in the `.vg-btn*` recipes so they
  * are identical everywhere the button is used.
  */
 export function Button({
@@ -26,8 +26,8 @@ export function Button({
     <button
       type={type}
       className={[
-        'u-btn',
-        variant === 'primary' ? 'u-btn-primary' : 'u-btn-ghost',
+        'vg-btn',
+        variant === 'primary' ? 'vg-btn-primary' : 'vg-btn-ghost',
         'text-[0.88rem] px-[1.3rem] py-[0.8rem]',
         block ? 'w-full' : '',
         className ?? '',

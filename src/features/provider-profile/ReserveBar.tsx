@@ -44,7 +44,7 @@ export function ReserveBar({
   }
 
   return (
-    <footer className="u-reserve-bar fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-[clamp(1rem,4vw,2rem)] py-[0.9rem] pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
+    <footer className="vg-reserve-bar fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-[clamp(1rem,4vw,2rem)] py-[0.9rem] pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
       <div className="min-w-0">
         <span className="block truncate text-[0.78rem] text-text-soft">{metaLine}</span>
         <strong className="block truncate text-[1rem] font-bold text-text [font-variant-numeric:tabular-nums]">

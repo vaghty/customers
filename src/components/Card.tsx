@@ -26,8 +26,8 @@ export function Card({
   return (
     <section
       className={[
-        'u-card',
-        noAnimation ? '' : 'u-rise',
+        'vg-card',
+        noAnimation ? '' : 'vg-rise',
         className ?? '',
       ]
         .filter(Boolean)
@@ -47,7 +47,7 @@ interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 /** Uppercase, letter-spaced, faint section heading (mockup `.card h2`). */
 export function CardTitle({ className, children, ...rest }: CardTitleProps) {
   return (
-    <h2 className={['u-card-title', className ?? ''].filter(Boolean).join(' ')} {...rest}>
+    <h2 className={['vg-card-title', className ?? ''].filter(Boolean).join(' ')} {...rest}>
       {children}
     </h2>
   );

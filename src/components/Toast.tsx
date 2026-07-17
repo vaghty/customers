@@ -20,7 +20,7 @@ export function Toast({ message, tone = 'default' }: ToastProps) {
         role="status"
         aria-live="polite"
         className={[
-          'u-toast pointer-events-auto max-w-[min(92vw,26rem)] px-[1.1rem] py-[0.75rem] text-[0.85rem] text-center',
+          'vg-toast pointer-events-auto max-w-[min(92vw,26rem)] px-[1.1rem] py-[0.75rem] text-[0.85rem] text-center',
           tone === 'error' ? 'text-reserved' : 'text-text',
         ].join(' ')}
       >
