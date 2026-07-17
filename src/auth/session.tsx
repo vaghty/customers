@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import { getMe } from '@/api/clients';
-import { logout as apiLogout, refresh as apiRefresh } from '@/api/auth';
+import { logout as apiLogout } from '@/api/auth';
 import { onAuthFailure } from '@/api/http';
 import type { ClientResponse, VerifyOtpResponse } from '@/api/types';
-import { clearTokens, getRefreshToken, setTokens } from '@/auth/tokenStore';
+import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/auth/tokenStore';
 
 type SessionStatus = 'anonymous' | 'authenticated' | 'restoring';
 
@@ -27,39 +27,33 @@ const SessionContext = createContext<SessionContextValue | undefined>(undefined)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>(() =>
-    getRefreshToken() ? 'restoring' : 'anonymous',
+    getAccessToken() || getRefreshToken() ? 'restoring' : 'anonymous',
   );
   const [client, setClient] = useState<ClientResponse | null>(null);
-  const booted = useRef(false);
+  const restored = useRef(false);
 
   useEffect(() => {
-    if (booted.current) return;
-    booted.current = true;
+    // Kick off restoration once. The ref survives StrictMode's dev remount, so
+    // the second setup is skipped — but crucially we never cancel the in-flight
+    // request's state update, so it always resolves the 'restoring' status.
+    if (restored.current) return;
+    restored.current = true;
 
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) return; // initial state already reflects 'anonymous'
+    if (!getAccessToken() && !getRefreshToken()) return; // already 'anonymous'
 
-    let cancelled = false;
     void (async () => {
       try {
-        const tokens = await apiRefresh({ refreshToken });
-        setTokens(tokens);
+        // Sends the stored access token; on 401 the http layer refreshes
+        // (single-flight) and retries, so a lapsed access token still restores.
         const me = await getMe();
-        if (cancelled) return;
         setClient(me);
         setStatus('authenticated');
       } catch {
         clearTokens();
-        if (!cancelled) {
-          setClient(null);
-          setStatus('anonymous');
-        }
+        setClient(null);
+        setStatus('anonymous');
       }
     })();
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(

@@ -1,14 +1,15 @@
+const ACCESS_TOKEN_KEY = 'uranium.at';
 const REFRESH_TOKEN_KEY = 'uranium.rt';
 
-// Access token: memory-only — never touches localStorage, so a stored XSS
-// payload can't read it from disk/devtools storage inspection after the fact.
-// Refresh token: localStorage (a plain fetch app has no cookie-based
-// alternative without CORS/SameSite complexity) — the exposure window is
-// bounded by rotation-on-use and reuse detection, both enforced server-side.
-let accessToken: string | null = null;
+// Both tokens are persisted in localStorage so the session survives a full page
+// reload without a refresh round-trip: the stored access token authenticates
+// requests immediately, and the http layer transparently refreshes it on a 401.
+// Trade-off: a stored XSS payload could read either token. The exposure window
+// on the refresh token is bounded by rotation-on-use + reuse detection (both
+// enforced server-side); the access token is short-lived (~15 min).
 
 export function getAccessToken(): string | null {
-  return accessToken;
+  return localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function getRefreshToken(): string | null {
@@ -16,11 +17,11 @@ export function getRefreshToken(): string | null {
 }
 
 export function setTokens(tokens: { accessToken: string; refreshToken: string }): void {
-  accessToken = tokens.accessToken;
+  localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
   localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
 }
 
 export function clearTokens(): void {
-  accessToken = null;
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
