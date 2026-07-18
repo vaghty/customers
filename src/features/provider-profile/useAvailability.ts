@@ -17,7 +17,10 @@ interface UseAvailabilityResult extends UseAvailabilityState {
   refetch: () => void;
 }
 
-export function useAvailability(username: string, date: string): UseAvailabilityResult {
+export function useAvailability(
+  username: string,
+  date: string,
+): UseAvailabilityResult {
   const [state, setState] = useState<UseAvailabilityState>({
     data: null,
     error: null,
@@ -50,8 +53,16 @@ export function useAvailability(username: string, date: string): UseAvailability
         const apiError =
           err instanceof ApiError
             ? err
-            : new ApiError({ code: 'UNKNOWN', status: 0, message: strings.errors.UNKNOWN });
-        setState((prev) => ({ data: prev.data, error: apiError, loading: false }));
+            : new ApiError({
+                code: 'UNKNOWN',
+                status: 0,
+                message: strings.errors.UNKNOWN,
+              });
+        setState((prev) => ({
+          data: prev.data,
+          error: apiError,
+          loading: false,
+        }));
       });
 
     return () => controller.abort();

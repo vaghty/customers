@@ -2,7 +2,10 @@ const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '�
 const ARABIC_INDIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
 export function faDigits(value: string | number): string {
-  return String(value).replace(/[0-9]/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);
+  return String(value).replace(
+    /[0-9]/g,
+    (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit,
+  );
 }
 
 /** Converts Persian/Arabic-Indic digits to plain Latin ones, e.g. for normalizing user input before validation/submission. */

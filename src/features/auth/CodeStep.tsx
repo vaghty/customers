@@ -41,7 +41,9 @@ export function CodeStep({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <p className="text-[0.85rem] text-[--color-text-soft]">{strings.auth.codeHint(phone)}</p>
+      <p className="text-[0.85rem] text-[--color-text-soft]">
+        {strings.auth.codeHint(phone)}
+      </p>
       <label className="flex flex-col gap-1.5 text-[0.85rem] text-[--color-text-soft]">
         {strings.auth.codeLabel}
         <input
@@ -61,7 +63,11 @@ export function CodeStep({
           {error}
         </p>
       )}
-      <Button type="submit" block disabled={submitting || value.length !== CODE_LENGTH}>
+      <Button
+        type="submit"
+        block
+        disabled={submitting || value.length !== CODE_LENGTH}
+      >
         {strings.auth.verifyCode}
       </Button>
       <div className="flex items-center justify-between text-[0.82rem] text-[--color-text-faint]">

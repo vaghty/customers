@@ -9,7 +9,7 @@ interface DayNavProps {
 }
 
 const NAV_BUTTON_CLASS =
-  'flex h-[2.3rem] w-[2.3rem] flex-none items-center justify-center rounded-full border border-card-border bg-transparent text-[1rem] text-text transition-[background-color,transform,opacity] duration-150 ease-(--ease) [&:not(:disabled):hover]:scale-[1.06] [&:not(:disabled):hover]:bg-white/5 [&:not(:disabled):active]:scale-95 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-hover focus-visible:outline-offset-2';
+  'flex h-[2.3rem] w-[2.3rem] flex-none items-center justify-center rounded-full border border-card-border bg-transparent text-[1rem] text-text transition-[background-color,transform,opacity] duration-150 ease-(--ease) [&:not(:disabled):hover]:scale-[1.06] [&:not(:disabled):hover]:bg-surface-hover [&:not(:disabled):active]:scale-95 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-hover focus-visible:outline-offset-2';
 
 /** Prev/next day switcher (mockup .daynav). */
 export function DayNav({ date, minDate, maxDate, onChangeDate }: DayNavProps) {

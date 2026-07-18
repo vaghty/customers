@@ -71,7 +71,10 @@ export default function PaymentSuccessPage() {
           setState({ kind: 'timeout' });
           return;
         }
-        timeoutHandle = setTimeout(() => void poll(attempt + 1), POLL_INTERVAL_MS);
+        timeoutHandle = setTimeout(
+          () => void poll(attempt + 1),
+          POLL_INTERVAL_MS,
+        );
       } catch (err) {
         if (cancelled) return;
         setState({
@@ -79,7 +82,11 @@ export default function PaymentSuccessPage() {
           error:
             err instanceof ApiError
               ? err
-              : new ApiError({ code: 'UNKNOWN', status: 0, message: strings.errors.UNKNOWN }),
+              : new ApiError({
+                  code: 'UNKNOWN',
+                  status: 0,
+                  message: strings.errors.UNKNOWN,
+                }),
         });
       }
     }
@@ -97,12 +104,14 @@ export default function PaymentSuccessPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-[clamp(1rem,4vw,2.5rem)]">
+    <main className="flex flex-1 items-center justify-center p-[clamp(1rem,4vw,2.5rem)]">
       <Card className="w-full max-w-[420px]">
         {state.kind === 'resolving' || state.kind === 'polling' ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <Spinner label={strings.payment.verifyingTitle} />
-            <p className="text-[0.85rem] text-text-soft">{strings.payment.verifyingDescription}</p>
+            <p className="text-[0.85rem] text-text-soft">
+              {strings.payment.verifyingDescription}
+            </p>
           </div>
         ) : state.kind === 'generic' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
@@ -112,18 +121,24 @@ export default function PaymentSuccessPage() {
             <p className="text-[0.85rem] text-text-soft">
               {strings.payment.genericSuccessDescription}
             </p>
-            <Button onClick={() => navigate('/profile')}>{strings.payment.viewReservationsCta}</Button>
+            <Button onClick={() => navigate('/profile')}>
+              {strings.payment.viewReservationsCta}
+            </Button>
           </div>
         ) : state.kind === 'timeout' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             <p className="text-[0.85rem] text-text-soft">
               {strings.payment.verifyingTimeoutDescription}
             </p>
-            <Button onClick={() => navigate('/profile')}>{strings.payment.viewReservationsCta}</Button>
+            <Button onClick={() => navigate('/profile')}>
+              {strings.payment.viewReservationsCta}
+            </Button>
           </div>
         ) : state.kind === 'confirmed' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
-            <p className="text-[0.98rem] font-bold text-text">{strings.payment.successTitle}</p>
+            <p className="text-[0.98rem] font-bold text-text">
+              {strings.payment.successTitle}
+            </p>
             <p className="text-[0.85rem] text-text-soft">
               {jalaliDayLabel(tehranDateOf(new Date(state.detail.startTime)))} ·{' '}
               {tehranTimeLabel(new Date(state.detail.startTime))}
@@ -137,10 +152,13 @@ export default function PaymentSuccessPage() {
                 href={`tel:${state.detail.providerPhone}`}
                 className="text-[0.9rem] font-bold text-accent-hover underline underline-offset-2"
               >
-                {strings.payment.providerPhoneLabel} · {formatPhone(state.detail.providerPhone)}
+                {strings.payment.providerPhoneLabel} ·{' '}
+                {formatPhone(state.detail.providerPhone)}
               </a>
             )}
-            <Button onClick={() => navigate('/profile')}>{strings.payment.viewReservationsCta}</Button>
+            <Button onClick={() => navigate('/profile')}>
+              {strings.payment.viewReservationsCta}
+            </Button>
           </div>
         ) : (
           <ErrorState

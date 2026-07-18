@@ -30,7 +30,9 @@ function normalizePhone(raw: string): string {
   return toLatinDigits(raw).replace(/[\s-]/g, '');
 }
 
-export function useOtpFlow({ onVerified }: UseOtpFlowOptions): UseOtpFlowResult {
+export function useOtpFlow({
+  onVerified,
+}: UseOtpFlowOptions): UseOtpFlowResult {
   const [step, setStep] = useState<OtpStep>('phone');
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -111,5 +113,15 @@ export function useOtpFlow({ onVerified }: UseOtpFlowOptions): UseOtpFlowResult 
     countdownTarget.current = null;
   }, []);
 
-  return { step, phone, submitting, error, resendSeconds, submitPhone, submitCode, resend, editPhone };
+  return {
+    step,
+    phone,
+    submitting,
+    error,
+    resendSeconds,
+    submitPhone,
+    submitCode,
+    resend,
+    editPhone,
+  };
 }

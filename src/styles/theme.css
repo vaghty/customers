@@ -21,60 +21,205 @@
 }
 
 /* ------------------------------------------------------------------ *
- * Design tokens — the "Booking" surface (docs/design-system.md §4.1),
- * sourced from that document's primitive scale (§3). Regenerate by hand
- * on a palette change; update both files together, do not let this one
- * drift silently out of sync with the canonical source.
- * Tailwind v4 exposes each as both a CSS variable and matching utilities
- * (e.g. --color-accent → bg-accent / text-accent / border-accent;
- *  --radius-lg → rounded-lg).
+ * DESIGN TOKENS — Vaghty
+ *
+ * Built from four brand anchors:
+ *   #091413  ink        #285A48  deep green
+ *   #408A71  mid green  #B0E4CC  pale mint
+ * Four colors cannot dress a whole product, so intermediate steps are
+ * derived from them; everything stays inside the green family.
+ *
+ * This block is the LIGHT theme: a soft sage canvas under white glass.
+ * Dark lives in the [data-theme='dark'] block below and overrides values
+ * only — every utility and recipe resolves through these same variables,
+ * so the app themes without a single conditional in a component.
+ *
+ * There is deliberately NO warm/amber decorative color: amber survives
+ * only as `--color-held`, where it means "awaiting payment".
+ *
+ * Contrast (verified, on the sage canvas): text 15:1 · accent 7.1:1 and
+ * 8.0:1 on a white card · soft 6.6:1 · faint 4.6:1 · held 5.3:1 ·
+ * reserved 5.3:1. All AA.
  * ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #050705;
-  --color-bg-deep: #030402;
-  --color-card-fill: rgba(13, 19, 15, 0.55);
-  --color-card-border: rgba(110, 190, 140, 0.14);
-  --color-hair: rgba(110, 190, 140, 0.09);
-  --color-accent: #1fa85a;
-  --color-accent-hover: #26bf67;
-  --color-accent-ink: #03130a;
-  --color-accent-wash: rgba(31, 168, 90, 0.12);
-  --color-text: #e6f1e9;
-  --color-text-soft: #8a9c92;
-  --color-text-faint: #78897f; /* ≈5.5:1 on --color-bg (WCAG AA); carries info (grid/labels/hints) */
-  --color-held: #d9a628;
-  --color-held-bg: rgba(217, 166, 40, 0.12);
-  --color-reserved: #e2504f;
-  --color-reserved-bg: rgba(226, 80, 79, 0.11);
-  --color-inactive-text: #7c8b82;
-  --color-inactive-bg: rgba(124, 139, 130, 0.16);
-  --color-inactive-line: rgba(124, 139, 130, 0.4);
-  --color-card-solid: #0b130e;
+  /* Surfaces.
+     The canvas is a soft sage, deliberately *deeper* than the cards: white
+     cards need something to lift off, and a near-white-on-near-white page
+     reads as unfinished no matter how good the type is. */
+  --color-bg: #edf2ef;
+  --color-bg-deep: #e1eae5; /* recessed wells: inputs, segmented tracks */
+  /* Genuinely translucent: glass needs something behind it to refract, and
+     at 0.9 alpha there is nothing to see. */
+  --color-card-fill: rgba(255, 255, 255, 0.58);
+  --color-card-solid: #ffffff; /* opaque escape hatch: controls & overlays */
+  --color-card-border: rgba(40, 90, 72, 0.13); /* tinted, never neutral grey */
+  --color-hair: rgba(40, 90, 72, 0.09);
+  --color-surface-hover: rgba(40, 90, 72, 0.06);
+  /* Top-edge sheen — on light the card is lit from above rather than
+     rimmed, since a white inset highlight on white is invisible. */
+  --color-sheen: rgba(255, 255, 255, 0.85);
+  /* Lens edge + the mint that pools at the base of the material. */
+  --color-rim: rgba(255, 255, 255, 0.7);
+  --color-tint-base: rgba(176, 228, 204, 0.3);
 
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
+  /* Brand accent — #285A48. Rare and valuable: 8.0:1 in *both*
+     directions, so it works as body-adjacent text and as a fill. */
+  --color-accent: #285a48;
+  --color-accent-hover: #1d4536;
+  --color-accent-ink: #ffffff;
+  --color-accent-strong: #1d4536; /* emphasis text on light */
+  /* Tints derive from the MINT anchor, not from the dark green at low
+     alpha — dark-at-low-alpha over white just yields dirty grey. */
+  --color-accent-wash: rgba(176, 228, 204, 0.42);
+  --color-mint: #b0e4cc;
+
+  /* Text — a hair off pure black; #091413 at full strength is harsh on a
+     tinted canvas. Still 15:1. */
+  --color-text: #0e1c18;
+  --color-text-soft: #425b51;
+  --color-text-faint: #5c7268;
+
+  /* Five-state slot language. `held` is the one intentional amber in the
+     product — it signals "awaiting payment", it is not decoration. */
+  --color-held: #8a5a0f;
+  --color-held-bg: rgba(224, 179, 65, 0.2);
+  --color-reserved: #b03a30;
+  --color-reserved-bg: rgba(176, 58, 48, 0.1);
+  --color-inactive-text: #63796f; /* ≈4.7:1 (AA) on the card */
+  --color-inactive-bg: rgba(40, 90, 72, 0.055);
+  --color-inactive-line: rgba(40, 90, 72, 0.16);
+
+  /* Glass. Chrome sits *brighter* than the canvas — that inversion is what
+     makes a bar read as lit glass over content rather than as a panel. */
+  --color-specular: rgba(255, 255, 255, 0.9);
+  --color-glass-bg: rgba(255, 255, 255, 0.76);
+  --color-backdrop: rgba(14, 28, 24, 0.4);
+  --color-selection: rgba(176, 228, 204, 0.62);
+  --color-scroll-thumb: rgba(40, 90, 72, 0.24);
+  --color-skeleton-a: rgba(40, 90, 72, 0.07);
+  --color-skeleton-b: rgba(40, 90, 72, 0.13);
+  --color-avatar-grad-end: #285a48;
+
+  /* Squircle geometry */
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  /* One dial for the whole material. Lower the blur if scrolling feels
+     heavy on a low-end device; everything else keeps working. */
+  --glass-blur: 26px;
+  --glass-saturate: 180%;
 
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-
   --font-sans: 'Vazirmatn', -apple-system, 'Segoe UI', sans-serif;
+
+  /* Elevation. Layered and *green-tinted*, never neutral black: a black
+     shadow on a sage canvas reads as grime, while a shadow tinted toward
+     the surface it falls on reads as light. Three stacked layers (contact,
+     mid, ambient) is what separates a designed surface from a raw box.
+     Neon is restrained here — a halo on a pale ground is a smudge. */
+  --shadow-card:
+    0 1px 2px rgba(24, 62, 48, 0.05), 0 4px 10px -3px rgba(24, 62, 48, 0.06),
+    0 18px 36px -14px rgba(24, 62, 48, 0.12);
+  --shadow-pop:
+    0 2px 6px rgba(24, 62, 48, 0.06), 0 12px 24px -8px rgba(24, 62, 48, 0.1),
+    0 32px 64px -20px rgba(24, 62, 48, 0.18);
+  --shadow-bar: 0 -8px 28px -14px rgba(24, 62, 48, 0.16);
+  --glow-accent:
+    0 1px 2px rgba(24, 62, 48, 0.12), 0 8px 20px -6px rgba(40, 90, 72, 0.32);
+  --glow-focus: 0 0 0 3px rgba(64, 138, 113, 0.28);
+  --shadow-control:
+    0 1px 2px rgba(24, 62, 48, 0.06), 0 2px 6px -2px rgba(24, 62, 48, 0.08);
 }
 
 /* ------------------------------------------------------------------ *
- * Base layer — body background, fixed radial glow, typography defaults.
+ * DARK — the palette's native home. `data-theme` is written to <html>
+ * by the boot script in index.html (before first paint, so no flash)
+ * and thereafter by src/lib/theme.ts.
+ *
+ * The accent inverts its relationship to ink: deep green under white
+ * text on light; a brighter derived green under near-black text on
+ * dark, luminous enough to actually carry a neon glow.
+ * Contrast: text 15.4:1 · accent 8.2:1 on bg · mint 13:1.
+ * ------------------------------------------------------------------ */
+[data-theme='dark'] {
+  --color-bg: #091413;
+  --color-bg-deep: #050d0c;
+  --color-card-fill: rgba(21, 42, 35, 0.48);
+  --color-card-solid: #0f1f1a;
+  --color-card-border: rgba(176, 228, 204, 0.14);
+  --color-hair: rgba(176, 228, 204, 0.09);
+  --color-surface-hover: rgba(176, 228, 204, 0.07);
+  --color-sheen: rgba(176, 228, 204, 0.05);
+  --color-rim: rgba(176, 228, 204, 0.12);
+  --color-tint-base: rgba(79, 191, 146, 0.07);
+
+  --color-accent: #4fbf92;
+  --color-accent-hover: #6bd3a8;
+  --color-accent-ink: #06120e;
+  --color-accent-strong: #b0e4cc;
+  --color-accent-wash: rgba(79, 191, 146, 0.14);
+  --color-mint: #b0e4cc;
+
+  --color-text: #dcefe6;
+  --color-text-soft: #8fb3a5;
+  --color-text-faint: #7a9a8d;
+
+  --color-held: #e0b341;
+  --color-held-bg: rgba(224, 179, 65, 0.15);
+  --color-reserved: #f2706b;
+  --color-reserved-bg: rgba(242, 112, 107, 0.14);
+  --color-inactive-text: #6e8a7e;
+  --color-inactive-bg: rgba(110, 138, 126, 0.13);
+  --color-inactive-line: rgba(110, 138, 126, 0.34);
+
+  --color-specular: rgba(176, 228, 204, 0.22);
+  --color-glass-bg: rgba(12, 26, 22, 0.62);
+  --color-backdrop: rgba(3, 8, 7, 0.66);
+  --color-selection: rgba(79, 191, 146, 0.32);
+  --color-scroll-thumb: rgba(176, 228, 204, 0.22);
+  --color-skeleton-a: rgba(176, 228, 204, 0.05);
+  --color-skeleton-b: rgba(176, 228, 204, 0.11);
+  --color-avatar-grad-end: #285a48;
+
+  --shadow-card:
+    0 1px 0 var(--color-specular) inset, 0 12px 30px -20px rgba(0, 0, 0, 0.8);
+  --shadow-pop: 0 18px 52px -16px rgba(0, 0, 0, 0.75);
+  --shadow-bar: 0 -6px 24px -16px rgba(0, 0, 0, 0.6);
+  --glow-accent:
+    0 0 24px -4px rgba(79, 191, 146, 0.45), 0 0 2px rgba(176, 228, 204, 0.5);
+  --glow-focus: 0 0 0 3px rgba(79, 191, 146, 0.3);
+  --shadow-control: inset 0 1px 0 var(--color-specular);
+}
+
+/* ------------------------------------------------------------------ *
+ * BASE ELEMENT LAYER — raw markup is on-brand by default, not just
+ * components. Logical properties throughout so everything is RTL-correct.
+ * Component utilities live in a later layer and still win where a
+ * component states an explicit size/color.
  * ------------------------------------------------------------------ */
 @layer base {
   * {
     box-sizing: border-box;
   }
 
-  html,
-  body {
+  html {
+    /* The page color lives here alone, so it becomes the *canvas*
+       background — below every negative-z-index layer. */
     background: var(--color-bg);
     color: var(--color-text);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scroll-thumb) transparent;
   }
 
   body {
+    /* Transparent on purpose — do not give <body> a background.
+     * Per the CSS painting order, negative-z-index layers paint at step 2
+     * but an in-flow block's background paints at step 3, so an opaque
+     * <body> covers the ambient backdrop and the brand glow entirely. */
+    background: transparent;
+    color: var(--color-text);
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
@@ -83,44 +228,275 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Fixed accent glow overlay (mockup body::before). */
+  /* Fixed brand glow — green only, no warm hue. */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(
-      700px 460px at 15% 6%,
-      rgba(31, 168, 90, 0.05),
-      transparent 68%
-    );
+    background:
+      radial-gradient(
+        820px 500px at 12% -6%,
+        var(--color-accent-wash),
+        transparent 70%
+      ),
+      radial-gradient(
+        640px 420px at 100% 4%,
+        var(--color-accent-wash),
+        transparent 72%
+      );
+  }
+
+  /* ---- Typography ---- */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+    color: var(--color-text);
+  }
+  h1 {
+    font-size: 1.65rem;
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 1.1rem;
+  }
+  h4 {
+    font-size: 1rem;
+  }
+  h5,
+  h6 {
+    font-size: 0.9rem;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  small {
+    font-size: 0.8rem;
+    color: var(--color-text-soft);
+  }
+  strong,
+  b {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  a {
+    color: var(--color-accent-strong);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.25em;
+    transition: color 0.15s var(--ease);
+  }
+  a:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  li::marker {
+    color: var(--color-accent);
+  }
+
+  blockquote {
+    margin: 0;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 3px solid var(--color-accent-wash);
+    color: var(--color-text-soft);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-hair);
+    margin: 1rem 0;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em;
+  }
+  code,
+  kbd {
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-hair);
+    border-radius: 6px;
+    padding: 0.1em 0.35em;
+  }
+  pre {
+    margin: 0;
+    padding: 0.9rem;
+    overflow-x: auto;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-hair);
+    border-radius: var(--radius-sm);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th,
+  td {
+    padding: 0.55rem 0.7rem;
+    text-align: start;
+    border-bottom: 1px solid var(--color-hair);
+  }
+  th {
+    font-weight: 700;
+    color: var(--color-text-soft);
+    font-size: 0.82rem;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  /* ---- Forms ---- */
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  label {
+    font-size: 0.85rem;
+    color: var(--color-text-soft);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+    font-weight: 700;
+  }
+  ::placeholder {
+    color: var(--color-text-faint);
+    opacity: 1;
+  }
+  textarea {
+    resize: vertical;
+  }
+  /* Accent for native controls we don't fully restyle. */
+  input,
+  progress {
+    accent-color: var(--color-accent);
+  }
+  /* Chrome's autofill paints its own yellow — the last stray warm color
+     in the app. Override the fill and keep our own text color. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-bg-deep) inset;
+    caret-color: var(--color-text);
+    transition: background-color 9999s ease-out 0s;
+  }
+
+  details > summary {
+    cursor: pointer;
+  }
+  summary::marker {
+    color: var(--color-accent);
+  }
+  dialog {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  /* ---- Global affordances ---- */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-selection);
+    color: var(--color-text);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
 /* ------------------------------------------------------------------ *
- * Component recipes — the irreducible multi-property styles from the
- * mockup that cannot be a single utility (glass gradients, pseudo
- * elements, hatch fills). Centralised here so feature components only
- * ever compose class names + token utilities — never raw hex/px.
+ * COMPONENT RECIPES — the multi-property styles that cannot be a single
+ * utility. Feature components only ever compose class names + token
+ * utilities, never raw hex/px.
+ *
+ * LIQUID GLASS — one material, applied everywhere: cards (`.vg-surface`)
+ * as well as chrome and overlays (`.vg-appbar`, `.vg-bottomnav`,
+ * `.vg-reserve-bar`, `.vg-sheet-panel`, `.vg-toast`).
+ *
+ * Every surface shares one dial, `--glass-blur`. Note the tradeoff this
+ * carries: `backdrop-filter` on cards — which scroll — forces per-frame
+ * recompositing, and that is a real cost on low-end Android. Lowering
+ * `--glass-blur` (or setting it to 0) is the single-token way to claw that
+ * back without disturbing the rest of the design.
+ *
+ * Every tier collapses to opaque under prefers-reduced-transparency.
  * ------------------------------------------------------------------ */
 @layer components {
-  /* ---- Glass card ---- */
-  .vg-card {
+  .vg-surface {
+    /* Liquid glass, full tier. Three stacked layers make the material:
+     *   1. a sheen down the top edge      — lit from above
+     *   2. a brand tint pooling at the base — the glass is *our* green
+     *   3. the translucent fill itself
+     * over a blurred, saturation-boosted backdrop. The specular top rim and
+     * the darker bottom contact line are what read as a lens edge rather
+     * than as a flat tinted panel. */
     background:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.035),
-        rgba(255, 255, 255, 0.008) 45%
-      ),
+      linear-gradient(180deg, var(--color-sheen), transparent 42%),
+      linear-gradient(0deg, var(--color-tint-base), transparent 38%),
       var(--color-card-fill);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
-    border: 1px solid var(--color-card-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--color-rim);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 10px 24px -18px rgba(0, 0, 0, 0.6);
+      inset 0 1px 0 var(--color-specular),
+      inset 0 -1px 0 var(--color-hair),
+      var(--shadow-card);
+  }
+  .vg-card {
     padding: 1.35rem 1.4rem;
   }
 
@@ -149,43 +525,50 @@
     transition:
       transform 0.15s var(--ease),
       background-color 0.15s var(--ease),
+      box-shadow 0.2s var(--ease),
       opacity 0.15s var(--ease);
   }
   .vg-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
+    box-shadow: none;
   }
   .vg-btn:focus-visible {
-    outline: 2px solid var(--color-accent-hover);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+    box-shadow: var(--glow-focus);
   }
 
   .vg-btn-primary {
     background: var(--color-accent);
     color: var(--color-accent-ink);
-    box-shadow: 0 0 0 1px rgba(31, 168, 90, 0.3);
+    box-shadow: var(--glow-accent);
   }
   .vg-btn-primary:hover:not(:disabled) {
     background: var(--color-accent-hover);
     transform: translateY(-1px);
+    box-shadow: var(--glow-accent), var(--glow-focus);
   }
   .vg-btn-primary:active:not(:disabled) {
     transform: translateY(0) scale(0.98);
   }
 
   .vg-btn-ghost {
-    background: transparent;
+    background: var(--color-card-solid);
     color: var(--color-text);
     border: 1px solid var(--color-card-border);
+    box-shadow: var(--shadow-control);
   }
   .vg-btn-ghost:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--color-surface-hover);
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
   .vg-btn-ghost:active:not(:disabled) {
     transform: scale(0.98);
   }
 
-  /* ---- Checkbox (port of .svc-native / .svc-check) ---- */
+  /* ---- Checkbox ---- */
   .vg-checkbox-native {
     position: absolute;
     width: 1px;
@@ -202,8 +585,9 @@
     width: 1.15rem;
     height: 1.15rem;
     flex: none;
-    border-radius: 5px;
-    border: 1.5px solid var(--color-text-faint);
+    border-radius: 6px;
+    border: 1.5px solid var(--color-inactive-line);
+    background: var(--color-card-solid);
     transition:
       background-color 0.15s var(--ease),
       border-color 0.15s var(--ease),
@@ -224,12 +608,13 @@
   .vg-checkbox-native:checked ~ .vg-checkbox-box {
     background: var(--color-accent);
     border-color: var(--color-accent);
+    box-shadow: var(--glow-accent);
   }
   .vg-checkbox-native:checked ~ .vg-checkbox-box::after {
     transform: scale(1);
   }
   .vg-checkbox-native:focus-visible ~ .vg-checkbox-box {
-    box-shadow: 0 0 0 3px var(--color-accent-wash);
+    box-shadow: var(--glow-focus);
   }
 
   /* ---- Text input ---- */
@@ -238,35 +623,59 @@
     font-family: var(--font-sans);
     font-size: 0.95rem;
     color: var(--color-text);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--color-bg-deep);
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-sm);
-    padding: 0.75rem 0.9rem;
+    padding: 0.78rem 0.95rem;
     transition:
       border-color 0.15s var(--ease),
-      box-shadow 0.15s var(--ease);
+      box-shadow 0.15s var(--ease),
+      background-color 0.15s var(--ease);
   }
   .vg-input::placeholder {
     color: var(--color-text-faint);
   }
   .vg-input:focus-visible {
     outline: none;
+    background: var(--color-card-solid);
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-wash);
+    box-shadow: var(--glow-focus);
   }
   .vg-input:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
-  /* ---- Bottom sheet ---- */
+  /* ---- Chrome: sticky header ---- */
+  .vg-appbar {
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border-bottom: 1px solid var(--color-hair);
+    box-shadow: inset 0 -1px 0 var(--color-specular);
+  }
+
+  /* ---- Chrome: mobile bottom navigation ---- */
+  .vg-bottomnav {
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border-top: 1px solid var(--color-hair);
+    box-shadow:
+      inset 0 1px 0 var(--color-specular),
+      var(--shadow-bar);
+  }
+
+  /* ---- Overlay: bottom sheet ---- */
   .vg-sheet-backdrop {
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(3, 5, 3, 0.6);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    background: var(--color-backdrop);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
     animation: vg-fade 0.2s var(--ease) forwards;
   }
   .vg-sheet-panel {
@@ -277,19 +686,16 @@
     max-height: 88vh;
     overflow-y: auto;
     padding: 1.35rem 1.4rem calc(1.35rem + env(safe-area-inset-bottom));
-    background:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.035),
-        rgba(255, 255, 255, 0.008) 45%
-      ),
-      var(--color-card-fill);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border-top: 1px solid var(--color-card-border);
     border-start-start-radius: var(--radius-lg);
     border-start-end-radius: var(--radius-lg);
-    box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.7);
+    box-shadow:
+      inset 0 1px 0 var(--color-specular),
+      var(--shadow-pop);
     animation: vg-sheet-up 0.28s var(--ease) forwards;
   }
   .vg-sheet-grip {
@@ -297,16 +703,16 @@
     height: 0.28rem;
     margin: 0 auto 1rem;
     border-radius: 999px;
-    background: var(--color-card-border);
+    background: var(--color-inactive-line);
   }
 
-  /* ---- Skeleton / spinner / toast ---- */
+  /* ---- Feedback ---- */
   .vg-skeleton {
     background: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.03),
-      rgba(255, 255, 255, 0.07) 50%,
-      rgba(255, 255, 255, 0.03)
+      var(--color-skeleton-a),
+      var(--color-skeleton-b) 50%,
+      var(--color-skeleton-a)
     );
     background-size: 200% 100%;
     animation: vg-shimmer 1.3s linear infinite;
@@ -321,22 +727,70 @@
   }
 
   .vg-toast {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.05),
-        rgba(255, 255, 255, 0.01) 45%
-      ),
-      var(--color-card-fill);
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
-    backdrop-filter: blur(16px) saturate(130%);
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border: 1px solid var(--color-card-border);
     border-radius: var(--radius-md);
-    box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
+    box-shadow:
+      inset 0 1px 0 var(--color-specular),
+      var(--shadow-pop);
     animation: vg-toast-in 0.24s var(--ease) forwards;
   }
 
-  /* ---- Inactive/exception hatch fill (mockup) ---- */
+  /* ---- Booking grid: the five-state slot language ----
+   * Selected is the only emissive state in the product — the neon glow is
+   * reserved for "this is the time you are about to buy". Every state also
+   * carries a non-color cue (weight, hatch, label) so the grid never relies
+   * on hue alone. */
+  .vg-slot-selected {
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent-wash);
+    color: var(--color-accent-strong);
+    box-shadow: var(--glow-accent);
+  }
+
+  /* ---- Segmented control (account tabs) ---- */
+  .vg-segment {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-hair);
+  }
+  .vg-segment-item {
+    flex: 1;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: calc(var(--radius-md) - 0.25rem);
+    background: transparent;
+    color: var(--color-text-soft);
+    transition:
+      background-color 0.18s var(--ease),
+      color 0.18s var(--ease),
+      box-shadow 0.18s var(--ease);
+  }
+  .vg-segment-item:hover:not([aria-selected='true']) {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+  .vg-segment-item[aria-selected='true'] {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: var(--glow-accent);
+  }
+  .vg-segment-item:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- Inactive/exception hatch fill ---- */
   .vg-hatch {
     background-color: var(--color-inactive-bg);
     background-image: repeating-linear-gradient(
@@ -346,38 +800,67 @@
     );
   }
 
-  /* ---- Hour-grid scroll panel: thin custom scrollbar (no Tailwind utility covers scrollbar pseudo-elements) ---- */
+  /* ---- Hour-grid scroll panel ---- */
   .vg-hours-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(110, 190, 140, 0.3) transparent;
+    scrollbar-color: var(--color-scroll-thumb) transparent;
   }
   .vg-hours-scroll::-webkit-scrollbar {
     width: 6px;
   }
-  .vg-hours-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
   .vg-hours-scroll::-webkit-scrollbar-thumb {
-    background: rgba(110, 190, 140, 0.28);
+    background: var(--color-scroll-thumb);
     border-radius: 3px;
+    border: 0;
   }
 
-  /* ---- Sticky reserve bar (mockup .reserve-bar) ---- */
+  /* ---- Chrome: sticky reserve bar (mobile) / panel (desktop) ---- */
   .vg-reserve-bar {
-    background: linear-gradient(
-      180deg,
-      rgba(7, 10, 7, 0.4),
-      rgba(5, 7, 5, 0.92) 35%
-    );
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border-top: 1px solid var(--color-card-border);
+    box-shadow:
+      inset 0 1px 0 var(--color-specular),
+      var(--shadow-bar);
   }
 
-  /* ---- Avatar initials-disc fallback (mockup .avatar) ---- */
+  /* ---- Avatar initials-disc fallback ---- */
   .vg-avatar-fallback {
-    background: linear-gradient(155deg, var(--color-accent-hover), #0d5f34);
+    background: linear-gradient(
+      155deg,
+      var(--color-accent-hover),
+      var(--color-avatar-grad-end)
+    );
     color: var(--color-accent-ink);
+  }
+
+  /* ---- Ambient backdrop glyphs ----
+   * Lifecycle is pure CSS so React never runs an animation loop. Three
+   * variants keep the fade legs at exactly 1s while the hold varies
+   * 3s / 4s / 5s, then rest transparent for 3s so the field breathes.
+   * Base opacity is the *peak*, not 0: under the reduced-motion
+   * kill-switch the animation drops and a static scatter remains. */
+  .vg-glyph {
+    position: absolute;
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg));
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--ease);
+    animation-fill-mode: both;
+  }
+  .vg-glyph-a {
+    animation-name: vg-glyph-a;
+    animation-duration: 8s;
+  }
+  .vg-glyph-b {
+    animation-name: vg-glyph-b;
+    animation-duration: 9s;
+  }
+  .vg-glyph-c {
+    animation-name: vg-glyph-c;
+    animation-duration: 10s;
   }
 }
 
@@ -436,8 +919,77 @@
   }
 }
 
+/* Glyph lifecycle. Percentages are derived from each duration so the fade
+ * legs land on exactly 1s: 1s/8s = 12.5%, 1s/9s = 11.111%, 1s/10s = 10%. */
+@keyframes vg-glyph-a {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(0.88);
+  }
+  12.5% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  50% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  62.5% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+}
+@keyframes vg-glyph-b {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(0.88);
+  }
+  11.111% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  55.556% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  66.667% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+}
+@keyframes vg-glyph-c {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(0.88);
+  }
+  10% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  60% {
+    opacity: var(--vg-o, 0.14);
+    transform: rotate(var(--vg-r, 0deg)) scale(1);
+  }
+  70% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--vg-r, 0deg)) scale(1.08);
+  }
+}
+
 /* ------------------------------------------------------------------ *
- * Reduced-motion kill-switch (mockup parity).
+ * Reduced motion — kill every transition/animation.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -448,5 +1000,26 @@
   }
   .vg-rise {
     opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Reduced transparency — the accessibility counterpart to Liquid Glass.
+ * Drop every blur and go fully opaque.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-transparency: reduce) {
+  .vg-appbar,
+  .vg-bottomnav,
+  .vg-sheet-panel,
+  .vg-toast,
+  .vg-reserve-bar,
+  .vg-surface {
+    background: var(--color-card-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .vg-sheet-backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }

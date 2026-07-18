@@ -67,7 +67,18 @@ export function HourGrid({
   }, [selection?.rowIndex, selection?.date]);
 
   const span = selectionRowSpan(selectionDurationMin);
-  const activeSelection = selection && selection.date === date ? selection : null;
+  const activeSelection =
+    selection && selection.date === date ? selection : null;
+
+  // Provider is closed all day (no open intervals → buildDayRows returned []).
+  // Show a short notice instead of an empty scroll box.
+  if (rows.length === 0) {
+    return (
+      <div className="py-10 text-center text-[0.85rem] text-text-soft">
+        {strings.booking.dayClosed}
+      </div>
+    );
+  }
 
   return (
     <div className="relative">
@@ -83,7 +94,8 @@ export function HourGrid({
             row.index < activeSelection.rowIndex + span;
           const isClickable = row.state === 'free' || inSpan;
           const visualState: VisualState = inSpan ? 'selected' : row.state;
-          const isFirstOfSpan = inSpan && row.index === activeSelection?.rowIndex;
+          const isFirstOfSpan =
+            inSpan && row.index === activeSelection?.rowIndex;
           const time = tehranTimeLabel(row.start);
           // Tehran-local full hour. NOT a UTC-minute check: Tehran :00 maps to
           // UTC :30 (the +03:30 offset inverts parity) — see slotMath.ts.
@@ -91,8 +103,12 @@ export function HourGrid({
 
           const rowClass = [
             'group flex w-full items-stretch gap-[0.6rem] min-h-[2.2rem] text-[0.78rem] text-start',
-            isFullHour ? 'border-t-2 border-card-border' : 'border-t border-hair',
-            row.index === rows.length - 1 ? 'border-b border-hair' : '',
+            isFullHour
+              ? 'border-t-2 border-card-border'
+              : 'border-t border-hair',
+            row.index === rows[rows.length - 1]?.index
+              ? 'border-b border-hair'
+              : '',
             isClickable
               ? 'cursor-pointer focus-visible:rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-hover'
               : '',
@@ -102,7 +118,9 @@ export function HourGrid({
 
           const labelClass = [
             'flex-none w-[2.7rem] pt-[0.48rem] [font-variant-numeric:tabular-nums]',
-            row.state === 'inactive' && !inSpan ? 'text-inactive-text' : 'text-text-faint',
+            row.state === 'inactive' && !inSpan
+              ? 'text-inactive-text'
+              : 'text-text-faint',
           ].join(' ');
 
           let slotClass = SLOT_BASE;
@@ -112,7 +130,7 @@ export function HourGrid({
           switch (visualState) {
             case 'free':
               slotClass +=
-                ' text-text-faint group-hover:bg-white/[0.035] group-hover:text-text-soft group-focus-visible:bg-white/[0.035] group-focus-visible:text-text-soft';
+                ' text-text-faint group-hover:bg-accent-wash group-hover:text-accent-hover group-focus-visible:bg-accent-wash group-focus-visible:text-accent-hover';
               content = (
                 <span className="ms-auto hidden text-[0.68rem] opacity-60 group-hover:inline group-focus-visible:inline">
                   {strings.booking.slotFreeHint}
@@ -136,9 +154,11 @@ export function HourGrid({
               ariaLabel = `${time}، ${strings.booking.slotInactiveLabel}`;
               break;
             case 'selected':
-              slotClass += ' border border-accent/45 bg-accent-wash font-bold text-accent-hover';
+              slotClass += ' vg-slot-selected font-bold';
               content = isFirstOfSpan
-                ? strings.booking.slotSelectedLabel(formatDuration(selectionDurationMin))
+                ? strings.booking.slotSelectedLabel(
+                    formatDuration(selectionDurationMin),
+                  )
                 : strings.booking.slotSelectedContinuation;
               ariaLabel = strings.booking.slotSelectedAriaLabel(time);
               break;

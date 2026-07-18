@@ -21,7 +21,13 @@ interface DisputeSheetProps {
  * reservation id) each time a new dispute opens, so the textarea resets
  * naturally without an effect.
  */
-export function DisputeSheet({ open, submitting, errorMessage, onSubmit, onClose }: DisputeSheetProps) {
+export function DisputeSheet({
+  open,
+  submitting,
+  errorMessage,
+  onSubmit,
+  onClose,
+}: DisputeSheetProps) {
   const [reason, setReason] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -40,9 +46,15 @@ export function DisputeSheet({ open, submitting, errorMessage, onSubmit, onClose
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={strings.account.disputeSheetTitle}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={strings.account.disputeSheetTitle}
+    >
       <div className="flex flex-col gap-3">
-        <p className="text-[0.9rem] text-text">{strings.account.disputeSheetBody}</p>
+        <p className="text-[0.9rem] text-text">
+          {strings.account.disputeSheetBody}
+        </p>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -66,7 +78,9 @@ export function DisputeSheet({ open, submitting, errorMessage, onSubmit, onClose
             className="flex items-center justify-center gap-2"
           >
             {submitting && <Spinner size={1} />}
-            {submitting ? strings.account.disputeSubmitting : strings.account.disputeSubmit}
+            {submitting
+              ? strings.account.disputeSubmitting
+              : strings.account.disputeSubmit}
           </Button>
           <Button variant="ghost" block disabled={submitting} onClick={onClose}>
             {strings.account.disputeBack}

@@ -10,11 +10,19 @@ import {
 
 const DATE = '2026-07-16';
 
+// Tehran 2026-07-16 spans 2026-07-15T20:30:00Z .. 2026-07-16T20:30:00Z (see
+// time.test.ts). A full-day open window keeps every row (index 0..47) present,
+// so array position === `.index` and the existing index-based assertions hold.
+const FULL_DAY_OPEN = [
+  { start: '2026-07-15T20:30:00.000Z', end: '2026-07-16T20:30:00.000Z' },
+];
+
 function availability(
   busy: DayAvailabilityResponse['busy'],
   free: DayAvailabilityResponse['free'],
+  open: DayAvailabilityResponse['open'] = FULL_DAY_OPEN,
 ): DayAvailabilityResponse {
-  return { date: DATE, open: [], busy, free };
+  return { date: DATE, open, busy, free };
 }
 
 describe('buildDayRows', () => {
@@ -27,9 +35,36 @@ describe('buildDayRows', () => {
     expect(rows[1]?.start.toISOString()).toBe('2026-07-15T21:00:00.000Z');
   });
 
-  it('marks every row inactive on a full-day exception (no open/free/busy)', () => {
-    const rows = buildDayRows(availability([], []), DATE);
-    expect(rows.every((r) => r.state === 'inactive')).toBe(true);
+  it('renders zero rows when the provider is closed all day (open: [])', () => {
+    const rows = buildDayRows(availability([], [], []), DATE);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('renders only the working window, dropping pre-open/post-close rows but keeping absolute indices', () => {
+    // Open Tehran 09:00-12:00 = 05:30Z-08:30Z → rows index 18 (09:00) .. 23 (11:30).
+    const open = [
+      { start: '2026-07-16T05:30:00Z', end: '2026-07-16T08:30:00Z' },
+    ];
+    const rows = buildDayRows(availability([], open, open), DATE);
+    expect(rows).toHaveLength(6);
+    expect(rows[0]?.index).toBe(18); // array starts at the opening row, not 0
+    expect(rows[rows.length - 1]?.index).toBe(23);
+    expect(rows.every((r) => r.state === 'free')).toBe(true);
+  });
+
+  it('keeps a mid-window split-shift gap as inactive rows inside the envelope', () => {
+    // Two blocks: 09:00-10:00 (05:30-06:30Z) and 11:00-12:00 (07:30-08:30Z);
+    // the 10:00-11:00 gap (index 20,21) stays inside the envelope as inactive.
+    const open = [
+      { start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:30:00Z' },
+      { start: '2026-07-16T07:30:00Z', end: '2026-07-16T08:30:00Z' },
+    ];
+    const rows = buildDayRows(availability([], open, open), DATE);
+    expect(rows).toHaveLength(6); // envelope 09:00-12:00 = index 18..23
+    expect(rows[0]?.index).toBe(18);
+    const gap = rows.filter((r) => r.index === 20 || r.index === 21);
+    expect(gap).toHaveLength(2);
+    expect(gap.every((r) => r.state === 'inactive')).toBe(true);
   });
 
   it('marks a row reserved when a busy interval overlaps it, but not the row it merely touches', () => {
@@ -52,7 +87,10 @@ describe('buildDayRows', () => {
   it('treats a free interval starting mid-row as not making that row free (row-start containment only)', () => {
     // Free starts at 04:45Z, 15 minutes into row 16 (04:30Z-05:00Z).
     const rows = buildDayRows(
-      availability([], [{ start: '2026-07-16T04:45:00Z', end: '2026-07-16T08:30:00Z' }]),
+      availability(
+        [],
+        [{ start: '2026-07-16T04:45:00Z', end: '2026-07-16T08:30:00Z' }],
+      ),
       DATE,
     );
     expect(rows[16]?.state).toBe('inactive');
@@ -64,27 +102,43 @@ describe('findFit', () => {
   it('finds the exact row when the duration fits precisely inside a free interval', () => {
     // Tehran 09:00-09:45 free (45 min); row 18 = 09:00.
     const rows = buildDayRows(
-      availability([], [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }]),
+      availability(
+        [],
+        [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }],
+      ),
       DATE,
     );
-    expect(findFit(rows, [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }], 0, 45)).toBe(18);
+    expect(
+      findFit(
+        rows,
+        [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }],
+        0,
+        45,
+      ),
+    ).toBe(18);
   });
 
   it('rejects a duration that starts within a free interval but spills into an adjacent busy interval', () => {
     // Free Tehran 09:00-09:45; busy Tehran 09:45-10:15 immediately after.
-    const free = [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }];
-    const busy = [{ start: '2026-07-16T06:15:00Z', end: '2026-07-16T06:45:00Z' }];
+    const free = [
+      { start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' },
+    ];
+    const busy = [
+      { start: '2026-07-16T06:15:00Z', end: '2026-07-16T06:45:00Z' },
+    ];
     const rows = buildDayRows(availability(busy, free), DATE);
     expect(findFit(rows, free, 0, 60)).toBeNull();
   });
 
-  it('returns null on a full-day exception regardless of duration', () => {
+  it('returns null when no row is free, regardless of duration', () => {
     const rows = buildDayRows(availability([], []), DATE);
     expect(findFit(rows, [], 0, 30)).toBeNull();
   });
 
   it('skips a row whose own state is not free even if fromIndex points at it', () => {
-    const free = [{ start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' }];
+    const free = [
+      { start: '2026-07-16T05:30:00Z', end: '2026-07-16T06:15:00Z' },
+    ];
     const rows = buildDayRows(availability([], free), DATE);
     // row 17 is inactive (before the free interval starts); scanning from there should land on row 18.
     expect(findFit(rows, free, 17, 30)).toBe(18);

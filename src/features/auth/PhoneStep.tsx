@@ -37,7 +37,11 @@ export function PhoneStep({ onSubmit, submitting, error }: PhoneStepProps) {
           {error}
         </p>
       )}
-      <Button type="submit" block disabled={submitting || value.trim().length === 0}>
+      <Button
+        type="submit"
+        block
+        disabled={submitting || value.trim().length === 0}
+      >
         {strings.auth.requestCode}
       </Button>
     </form>

@@ -1,6 +1,11 @@
 import { API_BASE_URL } from '@/lib/env';
 import { ApiError } from '@/api/errors';
-import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '@/auth/tokenStore';
+import {
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+} from '@/auth/tokenStore';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
@@ -27,7 +32,10 @@ export function onAuthFailure(listener: () => void): () => void {
   return () => authFailureListeners.delete(listener);
 }
 
-async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> {
+async function rawRequest<T>(
+  path: string,
+  options: RequestOptions,
+): Promise<T> {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     'x-lang': 'fa',
@@ -45,7 +53,8 @@ async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> 
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body:
+        options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: options.signal,
     });
   } catch {
@@ -89,10 +98,10 @@ async function refreshTokens(): Promise<boolean> {
     return false;
   }
   try {
-    const result = await rawRequest<{ accessToken: string; refreshToken: string }>(
-      '/auth/refresh',
-      { method: 'POST', body: { refreshToken } },
-    );
+    const result = await rawRequest<{
+      accessToken: string;
+      refreshToken: string;
+    }>('/auth/refresh', { method: 'POST', body: { refreshToken } });
     setTokens(result);
     return true;
   } catch {
@@ -104,7 +113,10 @@ async function refreshTokens(): Promise<boolean> {
   }
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   try {
     return await rawRequest<T>(path, options);
   } catch (error) {

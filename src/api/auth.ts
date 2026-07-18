@@ -9,12 +9,20 @@ import type {
   LogoutRequest,
 } from '@/api/types';
 
-export function requestOtp(body: RequestOtpRequest): Promise<RequestOtpResponse> {
-  return request<RequestOtpResponse>('/auth/otp/request', { method: 'POST', body });
+export function requestOtp(
+  body: RequestOtpRequest,
+): Promise<RequestOtpResponse> {
+  return request<RequestOtpResponse>('/auth/otp/request', {
+    method: 'POST',
+    body,
+  });
 }
 
 export function verifyOtp(body: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-  return request<VerifyOtpResponse>('/auth/otp/verify', { method: 'POST', body });
+  return request<VerifyOtpResponse>('/auth/otp/verify', {
+    method: 'POST',
+    body,
+  });
 }
 
 export function refresh(body: RefreshRequest): Promise<RefreshResponse> {

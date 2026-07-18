@@ -4,11 +4,37 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050705" />
-    <!-- Warm the API + uploads connection (same origin in dev). For production,
-         repoint to the real API/uploads origin(s) from VITE_API_BASE_URL /
-         VITE_UPLOADS_BASE_URL. crossorigin also covers the uploads images. -->
-    <link rel="preconnect" href="http://localhost:3000" crossorigin />
+    <meta name="theme-color" content="#f2f5f3" />
+    <!-- Resolve the theme before first paint so a dark-mode user never sees a
+         white flash. Kept in sync with src/lib/theme.ts (same storage key and
+         colors); deliberately inline and synchronous — a deferred module would
+         run after the first paint, which is the whole problem. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('vaghty:theme');
+          var mode =
+            stored === 'light' || stored === 'dark' ? stored : 'system';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (dark) {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#050705');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <!-- Warm the API + uploads connection. The hrefs below are env tokens that
+         Vite substitutes at build time, so no origin is ever hardcoded — dev
+         points at localhost, production at the real API/uploads origin(s).
+         crossorigin also covers the uploads images. -->
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
+    <link rel="preconnect" href="%VITE_UPLOADS_BASE_URL%" crossorigin />
     <meta
       name="description"
       content="وقتی؛ رزرو آنلاین نوبت با تقویم زنده و پرداخت آنلاین — بدون تماس تلفنی و بدون منشی."

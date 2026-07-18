@@ -13,7 +13,12 @@ interface EmptyStateProps {
  * Neutral empty surface (no reservations yet, etc.). Copy supplied by the
  * caller so the primitive holds no literal text.
  */
-export function EmptyState({ title, description, icon, action }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon,
+  action,
+}: EmptyStateProps) {
   return (
     <div className="vg-card flex flex-col items-center gap-3 text-center">
       {icon}

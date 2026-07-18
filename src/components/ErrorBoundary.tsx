@@ -16,7 +16,10 @@ interface ErrorBoundaryState {
  * page. Recovery is a hard reload (the simplest reliable reset for an
  * SPA) — there is no partial retry path.
  */
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
   override state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {

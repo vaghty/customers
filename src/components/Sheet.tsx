@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 interface SheetProps {
@@ -26,7 +20,13 @@ const FOCUSABLE =
  * focus restoration on close. Rendered through a portal so it always sits
  * above page content regardless of stacking context.
  */
-export function Sheet({ open, onClose, title, ariaLabel, children }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  ariaLabel,
+  children,
+}: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();

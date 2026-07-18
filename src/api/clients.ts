@@ -11,7 +11,11 @@ export function getMe(): Promise<ClientResponse> {
 }
 
 export function updateMe(body: UpdateClientRequest): Promise<ClientResponse> {
-  return request<ClientResponse>('/clients/me', { method: 'PATCH', body, auth: true });
+  return request<ClientResponse>('/clients/me', {
+    method: 'PATCH',
+    body,
+    auth: true,
+  });
 }
 
 export function getMyReservations(

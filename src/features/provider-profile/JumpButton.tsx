@@ -10,7 +10,11 @@ interface JumpButtonProps {
 }
 
 /** Adaptive "jump to next free slot" control (mockup .jumpbtn). */
-export function JumpButton({ totalDurationMin, loading, onJump }: JumpButtonProps) {
+export function JumpButton({
+  totalDurationMin,
+  loading,
+  onJump,
+}: JumpButtonProps) {
   const label =
     totalDurationMin > 0
       ? strings.booking.jumpWithDuration(formatDuration(totalDurationMin))

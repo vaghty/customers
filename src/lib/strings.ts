@@ -1,13 +1,39 @@
 import type { ProviderCategory, ReservationStatus } from '@/api/types';
 
 export const strings = {
+  brand: {
+    wordmark: 'وقتی',
+    tagline: 'رزرو آنلاین نوبت',
+  },
+  nav: {
+    home: 'خانه',
+    bookings: 'رزروهای من',
+    account: 'حساب',
+    login: 'ورود',
+    back: 'بازگشت',
+    goHome: 'رفتن به صفحهٔ اصلی',
+    share: 'اشتراک‌گذاری',
+    shareCopied: 'لینک کپی شد',
+    primaryNavLabel: 'ناوبری اصلی',
+    themeToDark: 'حالت تاریک',
+    themeToLight: 'حالت روشن',
+  },
+  footer: {
+    tagline: 'رزرو آنلاین نوبت — بدون تماس و بدون انتظار.',
+    navTitle: 'دسترسی سریع',
+    legalTitle: 'قوانین',
+    privacy: 'حریم خصوصی',
+    terms: 'قوانین و مقررات',
+    rights: '© وقتی — همهٔ حقوق محفوظ است.',
+  },
   common: {
     retry: 'تلاش دوباره',
     loading: 'در حال بارگذاری…',
     notFoundTitle: 'صفحه پیدا نشد',
     notFoundDescription: 'آدرسی که وارد کردید وجود ندارد.',
     appErrorTitle: 'مشکلی پیش آمد',
-    appErrorDescription: 'برنامه با خطای غیرمنتظره‌ای روبه‌رو شد. صفحه را دوباره بارگذاری کنید.',
+    appErrorDescription:
+      'برنامه با خطای غیرمنتظره‌ای روبه‌رو شد. صفحه را دوباره بارگذاری کنید.',
     reload: 'بارگذاری دوباره',
   },
   auth: {
@@ -20,7 +46,8 @@ export const strings = {
     codeHint: (phone: string) => `کد ارسال‌شده به ${phone} را وارد کنید.`,
     verifyCode: 'تأیید کد',
     resend: 'ارسال دوباره کد',
-    resendCountdown: (seconds: string) => `ارسال دوباره تا ${seconds} ثانیه دیگر`,
+    resendCountdown: (seconds: string) =>
+      `ارسال دوباره تا ${seconds} ثانیه دیگر`,
     editPhone: 'ویرایش شماره',
   },
   errors: {
@@ -40,7 +67,8 @@ export const strings = {
     FORBIDDEN: 'اجازه دسترسی ندارید.',
     NOT_FOUND: 'موردی یافت نشد.',
     TOO_MANY_REQUESTS: 'درخواست‌های زیادی ثبت شده. کمی صبر کنید.',
-    NETWORK_ERROR: 'ارتباط با اینترنت برقرار نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.',
+    NETWORK_ERROR:
+      'ارتباط با اینترنت برقرار نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.',
     UNKNOWN: 'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.',
   },
   provider: {
@@ -53,6 +81,17 @@ export const strings = {
     loadErrorTitle: 'مشکلی در بارگذاری این صفحه پیش آمد',
     avatarAlt: (name: string) => `تصویر ${name}`,
     portfolioAlt: (name: string, index: string) => `نمونه‌کار ${index} ${name}`,
+    coverAlt: (name: string) => `تصویر شاخص ${name}`,
+    galleryTitle: 'نمونه‌کارها',
+    galleryCount: (count: string) => `${count} تصویر`,
+    galleryOpen: (index: string) => `بازکردن نمونه‌کار ${index}`,
+    ratingsSoon: 'امتیازها و نظرها به‌زودی',
+    lightboxLabel: 'نمایش نمونه‌کارها',
+    lightboxClose: 'بستن',
+    lightboxPrev: 'تصویر قبلی',
+    lightboxNext: 'تصویر بعدی',
+    lightboxCounter: (current: string, total: string) =>
+      `${current} از ${total}`,
   },
   services: {
     cardTitle: 'خدمات',
@@ -68,10 +107,12 @@ export const strings = {
     jumpNoSlotFound: 'زمان آزادی پیدا نشد',
     slotFreeHint: 'برای انتخاب بزنید',
     slotFreeAriaLabel: (time: string) => `${time}، آزاد، برای انتخاب بزنید`,
-    slotSelectedAriaLabel: (time: string) => `${time}، انتخاب شما، برای لغو بزنید`,
+    slotSelectedAriaLabel: (time: string) =>
+      `${time}، انتخاب شما، برای لغو بزنید`,
     slotHeldLabel: 'در انتظار پرداخت',
     slotReservedLabel: 'رزرو شده',
     slotInactiveLabel: 'بسته',
+    dayClosed: 'این روز تعطیل است',
     slotSelectedLabel: (duration: string) => `${duration} شما`,
     slotSelectedContinuation: '↳ ادامه',
     legendFree: 'آزاد',
@@ -91,7 +132,8 @@ export const strings = {
   hold: {
     title: 'خلاصه رزرو',
     countdownSuffix: (mmss: string) => `${mmss} تا پایان مهلت پرداخت`,
-    warningAnnouncement: 'کمتر از دو دقیقه تا پایان مهلت پرداخت باقی مانده است.',
+    warningAnnouncement:
+      'کمتر از دو دقیقه تا پایان مهلت پرداخت باقی مانده است.',
     payButton: 'پرداخت',
     payingButton: 'در حال انتقال به درگاه…',
     cancelButton: 'انصراف',
@@ -100,7 +142,8 @@ export const strings = {
   payment: {
     successTitle: 'رزرو قطعی شد',
     genericSuccessTitle: 'پرداخت با موفقیت انجام شد',
-    genericSuccessDescription: 'برای مشاهده جزئیات رزرو خود وارد حساب کاربری شوید.',
+    genericSuccessDescription:
+      'برای مشاهده جزئیات رزرو خود وارد حساب کاربری شوید.',
     verifyingTitle: 'در حال تأیید پرداخت…',
     verifyingDescription: 'این کار معمولاً چند ثانیه طول می‌کشد.',
     verifyingTimeoutDescription:
@@ -175,23 +218,45 @@ export const strings = {
     disputeSuccessToast: 'اعتراض شما ثبت شد.',
   },
   landing: {
-    wordmark: 'وقتی',
-    loginCta: 'ورود',
-    heroHeadline: 'رزرو شخصی، تقویم زنده، پرداخت آنلاین',
-    heroSubline: 'بدون تماس تلفنی، بدون منشی — نوبت‌دهی که خودش کار می‌کند.',
+    heroBadge: 'رزرو آنلاین نوبت',
+    heroHeadline: 'نوبتت را آنلاین رزرو کن، بدون تماس و انتظار',
+    heroSubline:
+      'تقویم زنده، پرداخت امن آنلاین و محافظت از زمان رزرو — نوبت‌دهی که خودش کار می‌کند.',
     heroCta: 'ورود با شماره موبایل',
+    heroSecondaryCta: 'ویژه‌ی کسب‌وکارها',
     howItWorksTitle: 'چطور کار می‌کند',
-    step1: 'انتخاب خدمت و زمان',
-    step2: 'پرداخت آنلاین',
-    step3: 'دریافت اطلاعات تماس',
-    featuresTitle: 'امکانات',
+    step1Title: 'انتخاب خدمت و زمان',
+    step1: 'خدمت مورد نظر و یک بازهٔ خالی را از تقویم زنده انتخاب کن.',
+    step2Title: 'پرداخت آنلاین',
+    step2: 'مبلغ نوبت را امن و آنلاین پرداخت کن تا زمانت رزرو بماند.',
+    step3Title: 'دریافت اطلاعات تماس',
+    step3: 'بعد از پرداخت، اطلاعات تماس دو طرف رد و بدل می‌شود.',
+    featuresTitle: 'چرا وقتی',
     featurePaymentProtection: 'پرداخت پیش از نوبت و محافظت از زمان رزرو',
     featureLiveCalendar: 'تقویم زنده و همیشه به‌روز',
     featureCancellationRules: 'قوانین شفاف لغو و عدم مراجعه',
-    featureSmsNotifications: 'اطلاع‌رسانی پیامکی',
-    footerText: 'وقتی — رزرو آنلاین نوبت',
-    footerLinkPrivacy: 'حریم خصوصی',
-    footerLinkTerms: 'قوانین و مقررات',
+    featureSmsNotifications: 'اطلاع‌رسانی پیامکی نوبت‌ها',
+    trustTitle: 'خیالت راحت',
+    trustSecurePay: 'پرداخت امن',
+    trustSecurePayDesc: 'تراکنش‌ها از درگاه معتبر و امن انجام می‌شود.',
+    trustProtection: 'حفظ زمان رزرو',
+    trustProtectionDesc: 'با پرداخت پیش از نوبت، زمانت برایت نگه داشته می‌شود.',
+    trustNoCalls: 'بدون تماس و انتظار',
+    trustNoCallsDesc: 'همه‌چیز آنلاین است؛ نیازی به تماس تلفنی نیست.',
+    business: {
+      tag: 'ویژه‌ی کسب‌وکارها',
+      title: 'صاحب آرایشگاه یا سالن هستی؟',
+      headline: 'حتی وقتی نمیان، پولت رو می‌گیری',
+      subline:
+        'نوبت‌دهی تلفنی و پیام‌های اینستاگرام را با یک لینک ساده جایگزین کن؛ مشتری خودش رزرو و پرداخت می‌کند.',
+      benefit1: 'یک لینک اختصاصی برای بایوی اینستاگرام',
+      benefit2: 'پرداخت پیش از نوبت؛ کنسلیِ بی‌جبران، تمام',
+      benefit3: 'تقویم زنده و مدیریت خودکار نوبت‌ها',
+      benefit4: 'بدون منشی، بدون تماس تلفنی',
+      cta: 'داشبورد ارائه‌دهندگان',
+      comingSoon: 'به‌زودی',
+      note: 'به‌زودی می‌توانی کسب‌وکارت را در وقتی ثبت کنی.',
+    },
   },
 } as const;
 

@@ -6,7 +6,11 @@ import { Skeleton } from '@/components/Skeleton';
 import { Spinner } from '@/components/Spinner';
 import { Toast } from '@/components/Toast';
 import { ApiError } from '@/api/errors';
-import { cancelReservation, disputeReservation, reportProviderNoShow } from '@/api/reservations';
+import {
+  cancelReservation,
+  disputeReservation,
+  reportProviderNoShow,
+} from '@/api/reservations';
 import { errorMessage, strings } from '@/lib/strings';
 import { ConfirmActionSheet } from '@/features/account/ConfirmActionSheet';
 import { DisputeSheet } from '@/features/account/DisputeSheet';
@@ -36,11 +40,17 @@ export function ReservationList() {
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((message: string, tone: ToastState['tone'] = 'default') => {
-    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-    setToast({ message, tone });
-    toastTimeoutRef.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
-  }, []);
+  const showToast = useCallback(
+    (message: string, tone: ToastState['tone'] = 'default') => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+      setToast({ message, tone });
+      toastTimeoutRef.current = setTimeout(
+        () => setToast(null),
+        TOAST_DURATION_MS,
+      );
+    },
+    [],
+  );
 
   useEffect(
     () => () => {
@@ -115,7 +125,10 @@ export function ReservationList() {
 
   if (reservations.items.length === 0) {
     return (
-      <EmptyState title={strings.account.emptyTitle} description={strings.account.emptyDescription} />
+      <EmptyState
+        title={strings.account.emptyTitle}
+        description={strings.account.emptyDescription}
+      />
     );
   }
 
@@ -125,9 +138,15 @@ export function ReservationList() {
         <ReservationItem
           key={item.id}
           item={item}
-          onCancel={(id) => setAction({ kind: 'cancel', id, busy: false, error: null })}
-          onReportNoShow={(id) => setAction({ kind: 'reportNoShow', id, busy: false, error: null })}
-          onDispute={(id) => setAction({ kind: 'dispute', id, busy: false, error: null })}
+          onCancel={(id) =>
+            setAction({ kind: 'cancel', id, busy: false, error: null })
+          }
+          onReportNoShow={(id) =>
+            setAction({ kind: 'reportNoShow', id, busy: false, error: null })
+          }
+          onDispute={(id) =>
+            setAction({ kind: 'dispute', id, busy: false, error: null })
+          }
         />
       ))}
 
@@ -139,7 +158,9 @@ export function ReservationList() {
           className="flex items-center justify-center gap-2"
         >
           {reservations.loadingMore && <Spinner size={1} />}
-          {reservations.loadingMore ? strings.account.loadingMore : strings.account.loadMore}
+          {reservations.loadingMore
+            ? strings.account.loadingMore
+            : strings.account.loadMore}
         </Button>
       )}
 

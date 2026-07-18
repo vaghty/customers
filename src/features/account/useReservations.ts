@@ -27,7 +27,11 @@ interface UseReservationsResult {
 function toApiError(err: unknown): ApiError {
   return err instanceof ApiError
     ? err
-    : new ApiError({ code: 'UNKNOWN', status: 0, message: strings.errors.UNKNOWN });
+    : new ApiError({
+        code: 'UNKNOWN',
+        status: 0,
+        message: strings.errors.UNKNOWN,
+      });
 }
 
 /**
@@ -56,14 +60,26 @@ export function useReservations(): UseReservationsResult {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
-    getMyReservations({ page: 1, limit: PAGE_LIMIT }, { signal: controller.signal })
+    getMyReservations(
+      { page: 1, limit: PAGE_LIMIT },
+      { signal: controller.signal },
+    )
       .then((res) => {
         pageRef.current = res.page;
-        setState({ items: res.items, total: res.total, loading: false, error: null });
+        setState({
+          items: res.items,
+          total: res.total,
+          loading: false,
+          error: null,
+        });
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        setState((prev) => ({ ...prev, loading: false, error: toApiError(err) }));
+        setState((prev) => ({
+          ...prev,
+          loading: false,
+          error: toApiError(err),
+        }));
       });
 
     return () => controller.abort();

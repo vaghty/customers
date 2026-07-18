@@ -1,9 +1,17 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 type ButtonVariant = 'primary' | 'ghost';
+type ButtonSize = 'sm' | 'md';
+
+/** Padding/type scale. `sm` exists for dense chrome (the app header). */
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  sm: 'text-[0.82rem] px-3.5 py-2.5',
+  md: 'text-[0.88rem] px-[1.3rem] py-[0.8rem]',
+};
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   /** Stretch to the full width of the container. */
   block?: boolean;
   children: ReactNode;
@@ -16,6 +24,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  */
 export function Button({
   variant = 'primary',
+  size = 'md',
   block = false,
   className,
   type = 'button',
@@ -28,7 +37,7 @@ export function Button({
       className={[
         'vg-btn',
         variant === 'primary' ? 'vg-btn-primary' : 'vg-btn-ghost',
-        'text-[0.88rem] px-[1.3rem] py-[0.8rem]',
+        SIZE_CLASS[size],
         block ? 'w-full' : '',
         className ?? '',
       ]

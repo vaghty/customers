@@ -37,7 +37,8 @@ export interface LogoutRequest {
 
 // A.2 Public
 
-export type ProviderCategory = 'barber' | 'tattoo_artist' | 'makeup_artist' | 'other';
+export type ProviderCategory =
+  'barber' | 'tattoo_artist' | 'makeup_artist' | 'other';
 
 export interface ProviderPhoto {
   id: string;

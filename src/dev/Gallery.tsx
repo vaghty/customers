@@ -8,7 +8,22 @@ import { Spinner } from '@/components/Spinner';
 import { Toast } from '@/components/Toast';
 import { ErrorState } from '@/components/ErrorState';
 import { EmptyState } from '@/components/EmptyState';
+import Lightbox, { type LightboxImage } from '@/components/Lightbox';
 import { useSession } from '@/auth/session';
+import { toggleTheme, useTheme } from '@/lib/theme';
+
+/** Asset-free placeholder photos so the gallery/lightbox are demoable offline. */
+function swatch(fill: string, label: string): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${fill}"/><text x="300" y="325" font-size="90" text-anchor="middle" fill="#ffffff" font-family="sans-serif">${label}</text></svg>`,
+  )}`;
+}
+
+const DEMO_IMAGES: LightboxImage[] = [
+  { id: '1', src: swatch('#0c7a44', '۱'), alt: 'نمونه‌کار ۱' },
+  { id: '2', src: swatch('#b8730f', '۲'), alt: 'نمونه‌کار ۲' },
+  { id: '3', src: swatch('#16211c', '۳'), alt: 'نمونه‌کار ۳' },
+];
 
 /**
  * TEMPORARY dev-only gallery (Phase 1 acceptance), reachable at /dev/gallery.
@@ -20,7 +35,9 @@ export function Gallery() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [checked, setChecked] = useState(true);
+  const [lightboxAt, setLightboxAt] = useState<number | null>(null);
   const session = useSession();
+  const { theme } = useTheme();
 
   return (
     <div className="mx-auto grid max-w-[720px] gap-[1.1rem] p-[clamp(1rem,4vw,2.5rem)]">
@@ -35,21 +52,70 @@ export function Gallery() {
           </p>
         )}
         {session.client && (
-          <Button variant="ghost" className="mt-3" onClick={() => void session.logout()}>
+          <Button
+            variant="ghost"
+            className="mt-3"
+            onClick={() => void session.logout()}
+          >
             خروج از حساب
           </Button>
         )}
       </Card>
 
+      <Card delay={0.01}>
+        <CardTitle>تم و پالت</CardTitle>
+        <button
+          type="button"
+          className="vg-btn vg-btn-ghost px-4 py-2.5 text-[0.85rem]"
+          onClick={toggleTheme}
+        >
+          تغییر تم (فعلی: {theme})
+        </button>
+        <div className="mt-4 grid grid-cols-4 gap-2">
+          {[
+            ['bg-accent', 'accent'],
+            ['bg-mint', 'mint'],
+            ['bg-held', 'held'],
+            ['bg-reserved', 'reserved'],
+          ].map(([cls, name]) => (
+            <div key={name} className="flex flex-col items-center gap-1">
+              <span className={`${cls} h-10 w-full rounded-sm`} />
+              <span className="text-[0.68rem] text-text-faint">{name}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card delay={0.015}>
+        <CardTitle>عناصر پایه (HTML)</CardTitle>
+        <h1>سرتیتر یک</h1>
+        <h2>سرتیتر دو</h2>
+        <h3>سرتیتر سه</h3>
+        <p className="mt-2">
+          متن معمولی با یک <a href="#top">پیوند نمونه</a> و{' '}
+          <strong>متن پررنگ</strong> و <code>کد درون‌خطی</code>.
+        </p>
+        <ul className="mt-3">
+          <li>مورد اول فهرست</li>
+          <li>مورد دوم فهرست</li>
+        </ul>
+        <blockquote className="mt-3">نقل‌قول نمونه برای بررسی سبک.</blockquote>
+        <hr />
+        <label htmlFor="vg-demo-input">برچسب ورودی</label>
+        <input
+          id="vg-demo-input"
+          className="vg-input mt-1"
+          placeholder="نمونه‌ی ورودی…"
+        />
+      </Card>
+
       <Card delay={0.02}>
-        <CardTitle>کارت شیشه‌ای</CardTitle>
+        <CardTitle>کارت</CardTitle>
         <p className="text-[0.9rem] text-text-soft">
-          سطح شیشه‌ای با گرادیان لایه‌ای، محو‌شدن ورودی و سایه‌ی تماس نرم — عیناً
-          مطابق ماک‌آپ.
+          سطح روشن با حاشیه‌ی مویی، سایه‌ی نرم و محوشدن ورودی — پایه‌ی تم روشن.
         </p>
         <p className="mt-2 text-[0.85rem] text-text-faint">
-          متن کم‌رنگ · اعداد جدولی{' '}
-          <span className="tabular-nums">۱۲۳٬۴۵۶</span>
+          متن کم‌رنگ · اعداد جدولی <span className="tabular-nums">۱۲۳٬۴۵۶</span>
         </p>
       </Card>
 
@@ -62,9 +128,41 @@ export function Gallery() {
             غیرفعال
           </Button>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button variant="primary" size="sm">
+            کوچک (هدر)
+          </Button>
+          <Button variant="ghost" size="sm">
+            کوچک فرعی
+          </Button>
+        </div>
         <Button variant="primary" block className="mt-3">
           دکمه‌ی تمام‌عرض
         </Button>
+      </Card>
+
+      <Card delay={0.1}>
+        <CardTitle>نمونه‌کارها و لایت‌باکس</CardTitle>
+        <ul className="grid grid-cols-3 gap-2">
+          {DEMO_IMAGES.map((image, index) => (
+            <li key={image.id}>
+              <button
+                type="button"
+                onClick={() => setLightboxAt(index)}
+                className="block w-full overflow-hidden rounded-sm border border-hair focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="aspect-square w-full object-cover"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[0.78rem] text-text-faint">
+          لمس تصویر → لایت‌باکس تمام‌صفحه (سوایپ، کلید جهت‌دار، Escape).
+        </p>
       </Card>
 
       <Card delay={0.14}>
@@ -98,7 +196,10 @@ export function Gallery() {
           <Skeleton circle style={{ width: '3.6rem', height: '3.6rem' }} />
           <div className="flex-1">
             <Skeleton style={{ height: '0.9rem', width: '60%' }} />
-            <Skeleton className="mt-2" style={{ height: '0.7rem', width: '40%' }} />
+            <Skeleton
+              className="mt-2"
+              style={{ height: '0.7rem', width: '40%' }}
+            />
           </div>
           <Spinner label="در حال بارگذاری" />
         </div>
@@ -173,7 +274,17 @@ export function Gallery() {
         </Button>
       </Sheet>
 
-      {showToast && <Toast message="این زمان همین الان گرفته شد" tone="error" />}
+      {showToast && (
+        <Toast message="این زمان همین الان گرفته شد" tone="error" />
+      )}
+
+      {lightboxAt !== null && (
+        <Lightbox
+          images={DEMO_IMAGES}
+          startIndex={lightboxAt}
+          onClose={() => setLightboxAt(null)}
+        />
+      )}
     </div>
   );
 }

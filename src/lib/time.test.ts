@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, jalaliDayLabel, tehranDateOf, tehranDayStart, tehranTimeLabel } from '@/lib/time';
+import {
+  addDays,
+  jalaliDayLabel,
+  tehranDateOf,
+  tehranDayStart,
+  tehranTimeLabel,
+} from '@/lib/time';
 
 describe('tehranDateOf', () => {
   it('reads the Tehran calendar date, not the UTC one, across the midnight boundary', () => {
@@ -14,7 +20,9 @@ describe('tehranDateOf', () => {
 
 describe('tehranDayStart', () => {
   it('returns the exact UTC instant of Tehran midnight', () => {
-    expect(tehranDayStart('2026-07-16').toISOString()).toBe('2026-07-15T20:30:00.000Z');
+    expect(tehranDayStart('2026-07-16').toISOString()).toBe(
+      '2026-07-15T20:30:00.000Z',
+    );
   });
 });
 

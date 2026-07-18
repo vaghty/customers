@@ -59,7 +59,9 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
 
   return (
     <div>
-      <p className="text-[0.85rem] text-text-soft">{strings.account.nameLabel}</p>
+      <p className="text-[0.85rem] text-text-soft">
+        {strings.account.nameLabel}
+      </p>
       {editing ? (
         <div className="mt-1.5 flex flex-col gap-2">
           <input

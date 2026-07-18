@@ -11,7 +11,12 @@ import { getMe } from '@/api/clients';
 import { logout as apiLogout } from '@/api/auth';
 import { onAuthFailure } from '@/api/http';
 import type { ClientResponse, VerifyOtpResponse } from '@/api/types';
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/auth/tokenStore';
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+} from '@/auth/tokenStore';
 
 type SessionStatus = 'anonymous' | 'authenticated' | 'restoring';
 
@@ -23,7 +28,9 @@ interface SessionContextValue {
   updateClient: (client: ClientResponse) => void;
 }
 
-const SessionContext = createContext<SessionContextValue | undefined>(undefined);
+const SessionContext = createContext<SessionContextValue | undefined>(
+  undefined,
+);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>(() =>
@@ -89,7 +96,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <SessionContext.Provider value={{ status, client, login, logout, updateClient }}>
+    <SessionContext.Provider
+      value={{ status, client, login, logout, updateClient }}
+    >
       {children}
     </SessionContext.Provider>
   );

@@ -5,6 +5,8 @@ interface CardProps extends HTMLAttributes<HTMLElement> {
   delay?: number;
   /** Disable the rise-in entrance animation. */
   noAnimation?: boolean;
+  /** Drop the inner padding so media can run edge to edge (hero covers). */
+  flush?: boolean;
   children: ReactNode;
 }
 
@@ -15,6 +17,7 @@ interface CardProps extends HTMLAttributes<HTMLElement> {
 export function Card({
   delay = 0,
   noAnimation = false,
+  flush = false,
   className,
   style,
   children,
@@ -26,7 +29,8 @@ export function Card({
   return (
     <section
       className={[
-        'vg-card',
+        'vg-surface',
+        flush ? '' : 'vg-card',
         noAnimation ? '' : 'vg-rise',
         className ?? '',
       ]
@@ -47,7 +51,10 @@ interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 /** Uppercase, letter-spaced, faint section heading (mockup `.card h2`). */
 export function CardTitle({ className, children, ...rest }: CardTitleProps) {
   return (
-    <h2 className={['vg-card-title', className ?? ''].filter(Boolean).join(' ')} {...rest}>
+    <h2
+      className={['vg-card-title', className ?? ''].filter(Boolean).join(' ')}
+      {...rest}
+    >
       {children}
     </h2>
   );

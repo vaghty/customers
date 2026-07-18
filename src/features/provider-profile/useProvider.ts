@@ -41,8 +41,16 @@ export function useProvider(username: string): UseProviderResult {
         const apiError =
           err instanceof ApiError
             ? err
-            : new ApiError({ code: 'UNKNOWN', status: 0, message: strings.errors.UNKNOWN });
-        setState((prev) => ({ data: prev.data, error: apiError, loading: false }));
+            : new ApiError({
+                code: 'UNKNOWN',
+                status: 0,
+                message: strings.errors.UNKNOWN,
+              });
+        setState((prev) => ({
+          data: prev.data,
+          error: apiError,
+          loading: false,
+        }));
       });
 
     return () => controller.abort();

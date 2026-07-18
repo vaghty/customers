@@ -9,11 +9,15 @@ import { StatusChip } from '@/features/account/StatusChip';
 
 type ActionKind = 'cancel' | 'reportNoShow' | 'dispute';
 
-function availableActions(item: ClientReservationItem, now: Date): ActionKind[] {
+function availableActions(
+  item: ClientReservationItem,
+  now: Date,
+): ActionKind[] {
   const actions: ActionKind[] = [];
   if (item.status === 'confirmed') {
     actions.push('cancel');
-    if (new Date(item.startTime).getTime() < now.getTime()) actions.push('reportNoShow');
+    if (new Date(item.startTime).getTime() < now.getTime())
+      actions.push('reportNoShow');
   }
   if (item.status === 'no_show_client') actions.push('dispute');
   return actions;
@@ -26,7 +30,12 @@ interface ReservationItemProps {
   onDispute: (id: string) => void;
 }
 
-export function ReservationItem({ item, onCancel, onReportNoShow, onDispute }: ReservationItemProps) {
+export function ReservationItem({
+  item,
+  onCancel,
+  onReportNoShow,
+  onDispute,
+}: ReservationItemProps) {
   const start = new Date(item.startTime);
   const end = new Date(item.endTime);
   const actions = availableActions(item, new Date());
@@ -44,38 +53,55 @@ export function ReservationItem({ item, onCancel, onReportNoShow, onDispute }: R
       </div>
 
       <p className="text-[0.85rem] text-text-soft">
-        {jalaliDayLabel(tehranDateOf(start))} · {tehranTimeLabel(start)}–{tehranTimeLabel(end)}
+        {jalaliDayLabel(tehranDateOf(start))} · {tehranTimeLabel(start)}–
+        {tehranTimeLabel(end)}
       </p>
 
       <p className="text-[0.9rem] font-bold text-text [font-variant-numeric:tabular-nums]">
-        {formatDuration(item.totalDurationMin)} · {formatToman(item.totalPriceRial)}
+        {formatDuration(item.totalDurationMin)} ·{' '}
+        {formatToman(item.totalPriceRial)}
       </p>
 
-      {item.providerAddress && <p className="text-[0.82rem] text-text-soft">{item.providerAddress}</p>}
+      {item.providerAddress && (
+        <p className="text-[0.82rem] text-text-soft">{item.providerAddress}</p>
+      )}
 
       {item.providerPhone && (
         <a
           href={`tel:${item.providerPhone}`}
           className="text-[0.85rem] font-bold text-accent-hover underline underline-offset-2"
         >
-          {strings.account.callProviderLabel} · {formatPhone(item.providerPhone)}
+          {strings.account.callProviderLabel} ·{' '}
+          {formatPhone(item.providerPhone)}
         </a>
       )}
 
       {actions.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-2 border-t border-hair pt-3">
           {actions.includes('cancel') && (
-            <Button variant="ghost" className="text-[0.8rem]" onClick={() => onCancel(item.id)}>
+            <Button
+              variant="ghost"
+              className="text-[0.8rem]"
+              onClick={() => onCancel(item.id)}
+            >
               {strings.account.cancelAction}
             </Button>
           )}
           {actions.includes('reportNoShow') && (
-            <Button variant="ghost" className="text-[0.8rem]" onClick={() => onReportNoShow(item.id)}>
+            <Button
+              variant="ghost"
+              className="text-[0.8rem]"
+              onClick={() => onReportNoShow(item.id)}
+            >
               {strings.account.reportNoShowAction}
             </Button>
           )}
           {actions.includes('dispute') && (
-            <Button variant="ghost" className="text-[0.8rem]" onClick={() => onDispute(item.id)}>
+            <Button
+              variant="ghost"
+              className="text-[0.8rem]"
+              onClick={() => onDispute(item.id)}
+            >
               {strings.account.disputeAction}
             </Button>
           )}

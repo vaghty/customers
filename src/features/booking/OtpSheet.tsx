@@ -25,7 +25,11 @@ export function OtpSheet({ open, onClose, onSuccess }: OtpSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title={strings.auth.loginTitle}>
       {otp.step === 'phone' ? (
-        <PhoneStep onSubmit={otp.submitPhone} submitting={otp.submitting} error={otp.error} />
+        <PhoneStep
+          onSubmit={otp.submitPhone}
+          submitting={otp.submitting}
+          error={otp.error}
+        />
       ) : (
         <CodeStep
           phone={otp.phone}

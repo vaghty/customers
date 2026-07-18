@@ -78,17 +78,24 @@ export function HoldSheet({
   return (
     <Sheet open={open} onClose={onCancel} title={strings.hold.title}>
       {isExpired ? (
-        <p role="alert" className="py-2 text-center text-[0.95rem] font-bold text-reserved">
+        <p
+          role="alert"
+          className="py-2 text-center text-[0.95rem] font-bold text-reserved"
+        >
           {strings.errors.HOLD_EXPIRED}
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-[0.9rem] text-text">{hold.serviceNames.join('، ')}</p>
+          <p className="text-[0.9rem] text-text">
+            {hold.serviceNames.join('، ')}
+          </p>
           <p className="text-[0.85rem] text-text-soft">
-            {jalaliDayLabel(tehranDateOf(hold.startTime))} · {tehranTimeLabel(hold.startTime)}
+            {jalaliDayLabel(tehranDateOf(hold.startTime))} ·{' '}
+            {tehranTimeLabel(hold.startTime)}
           </p>
           <p className="text-[0.95rem] font-bold text-text [font-variant-numeric:tabular-nums]">
-            {formatDuration(hold.totalDurationMin)} · {formatToman(hold.totalPriceRial)}
+            {formatDuration(hold.totalDurationMin)} ·{' '}
+            {formatToman(hold.totalPriceRial)}
           </p>
           {hold.expiresAt && (
             <>
@@ -120,8 +127,15 @@ export function HoldSheet({
               {confirming && <Spinner size={1} />}
               {confirming ? strings.hold.payingButton : strings.hold.payButton}
             </Button>
-            <Button variant="ghost" block disabled={confirming || cancelling} onClick={onCancel}>
-              {cancelling ? strings.hold.cancellingButton : strings.hold.cancelButton}
+            <Button
+              variant="ghost"
+              block
+              disabled={confirming || cancelling}
+              onClick={onCancel}
+            >
+              {cancelling
+                ? strings.hold.cancellingButton
+                : strings.hold.cancelButton}
             </Button>
           </div>
         </div>
