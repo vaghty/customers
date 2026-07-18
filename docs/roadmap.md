@@ -515,34 +515,44 @@ interface ReservationDetailResponse {
 
 ---
 
-## Appendix B — Design tokens (from `html/provider-profile.html` / `html/design.html`)
+## Appendix B — Design tokens (superseded by `src/styles/theme.css`, indigo/neutral palette)
 
-Define in `src/styles/theme.css` under `@theme` (Tailwind v4), names shown as CSS custom properties:
+**This appendix documented the original dark-only mockup spec and had drifted out of
+sync with the shipped implementation, which added a light theme and later replaced
+the green accent with an indigo/violet one (see `docs/design-system.md`).
+`src/styles/theme.css` is the live source of truth — treat the values below as a
+snapshot of its light-theme (`:root`) tokens, not an independent spec.**
 
 ```css
---color-bg: #050705;            --color-bg-deep: #030402;
---color-card-fill: rgba(13,19,15,0.55);      /* glass fill */
---color-card-border: rgba(110,190,140,0.14); /* glass border */
---color-hair: rgba(110,190,140,0.09);        /* hairline dividers */
---color-accent: #1fa85a;        --color-accent-hover: #26bf67;
---color-accent-ink: #03130a;    --color-accent-wash: rgba(31,168,90,0.12);
---color-text: #e6f1e9;  --color-text-soft: #8a9c92;  --color-text-faint: #56645b;
---color-held: #d9a628;          --color-held-bg: rgba(217,166,40,0.12);
---color-reserved: #e2504f;      --color-reserved-bg: rgba(226,80,79,0.11);
---color-inactive-text: #7c8b82; --color-inactive-bg: rgba(124,139,130,0.16);
---color-inactive-line: rgba(124,139,130,0.4);
---color-card-solid: #0b130e;    /* fade overlays inside cards */
---radius-lg: 20px; --radius-md: 14px; --radius-sm: 10px;
+--color-bg: #fafafb;             --color-bg-deep: #f1f2f4;
+--color-card-fill: rgba(255,255,255,0.62);   /* glass fill */
+--color-card-border: rgba(17,19,24,0.1);     /* glass border */
+--color-hair: rgba(17,19,24,0.07);           /* hairline dividers */
+--color-accent: #4f46e5;        --color-accent-hover: #4338ca;
+--color-accent-ink: #ffffff;    --color-accent-wash: rgba(129,140,248,0.16);
+--color-text: #111318;  --color-text-soft: #4b5563;  --color-text-faint: #6b7280;
+--color-held: #8a5a0f;          --color-held-bg: rgba(224,179,65,0.22);
+--color-reserved: #b03a30;      --color-reserved-bg: rgba(176,58,48,0.11);
+--color-inactive-text: #6b7280; --color-inactive-bg: rgba(17,19,24,0.045);
+--color-inactive-line: rgba(17,19,24,0.14);
+--color-card-solid: #ffffff;    /* opaque escape hatch */
+--radius-lg: 26px; --radius-md: 18px; --radius-sm: 12px;
 --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 --font-sans: "Vazirmatn", -apple-system, "Segoe UI", sans-serif;
 ```
 
-Recipes to reproduce exactly:
-- **Glass card:** `background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.008) 45%), var(--color-card-fill);` + `backdrop-filter: blur(18px) saturate(130%)` + 1px card-border + `box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 24px -18px rgba(0,0,0,0.6)`. Flat design rule: thin border + soft close contact-shadow — **no large blurred drop shadows, no glow**.
-- **Page glow:** fixed `body::before` radial gradient `700px 460px at 15% 6%, rgba(31,168,90,0.05) → transparent 68%`.
-- **Entrance:** cards fade/rise 10px, 0.5 s `--ease`, staggered 0.02/0.08/0.14 s; disabled under reduced motion.
+Dark theme (`[data-theme='dark']`) inverts the same neutral ramp and reads the accent
+from its lighter end (`--color-accent: #818cf8`, luminous enough to carry the glow
+recipes below) — see `theme.css` for the exact block; not duplicated here to avoid a
+second copy drifting out of sync again.
+
+Recipes (current, per `theme.css`'s `.vg-surface`/`.vg-appbar`/etc. — see that file
+for the authoritative CSS):
+- **Glass card:** three stacked layers (top sheen, accent-tinted base pool, translucent card-fill) over `backdrop-filter: blur(26px) saturate(180%)`, 1px rim border, inset specular highlight + layered `--shadow-card`.
+- **Page glow:** fixed `body::before` radial gradient using `--color-accent-wash` (indigo, low alpha) — accent only, no warm hue.
+- **Entrance:** cards fade/rise 10px, 0.5 s `--ease`, staggered per-instance delay; disabled under reduced motion.
 - **Inactive slot hatch:** `background-color: var(--color-inactive-bg); background-image: repeating-linear-gradient(135deg, var(--color-inactive-line) 0 1.5px, transparent 1.5px 6px);`
-- **Slot state colors:** free = transparent (no fill at all) · held = held-bg/held text · reserved = reserved-bg/reserved text · selected = accent-wash + 1px `rgba(31,168,90,0.45)` border + accent-hover text · numbers always `tabular-nums`.
+- **Slot state colors:** free = transparent (no fill at all) · held = held-bg/held text (amber) · reserved = reserved-bg/reserved text (red) · selected = accent-wash + 1px accent border + accent-strong text + `--glow-accent` · numbers always `tabular-nums`.
 - **Type scale:** card titles 0.68rem uppercase tracked 0.12em faint; body 0.85–0.95rem; prices bold tabular; one typeface for both scripts.
 - **Layout:** mobile single column, `gap 1.1rem`, page padding `clamp(1rem, 4vw, 2.5rem)`; ≥960px grid `380px 1fr` with areas `profile calendar / services calendar`; content max-width 1080px; sticky bottom bar with `env(safe-area-inset-bottom)`.
 

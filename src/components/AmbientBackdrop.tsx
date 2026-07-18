@@ -156,7 +156,7 @@ export function AmbientBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      {/* Theme-colored wash — green only, top and bottom. */}
+      {/* Theme-colored wash — accent (indigo) only, top and bottom. */}
       <div className="absolute inset-0 bg-gradient-to-b from-accent-wash via-transparent to-accent-wash" />
 
       {slots.map(({ key, ...slot }) => (

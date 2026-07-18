@@ -23,82 +23,88 @@
 /* ------------------------------------------------------------------ *
  * DESIGN TOKENS — Vaghty
  *
- * Built from four brand anchors:
- *   #091413  ink        #285A48  deep green
- *   #408A71  mid green  #B0E4CC  pale mint
- * Four colors cannot dress a whole product, so intermediate steps are
- * derived from them; everything stays inside the green family.
+ * Built from a 10-step indigo/violet accent ramp (harmonized with the
+ * logo's violet/blue, public/favicon.svg) and a separate 11-step true
+ * neutral gray ramp — neutrals no longer ride the accent hue:
+ *   accent: 50 #eef2ff  100 #e0e7ff  200 #c7d2fe  300 #a5b4fc  400 #818cf8
+ *           500 #6366f1 600 #4f46e5  700 #4338ca  800 #3730a3  900 #312e81
+ *   neutral: 50 #fafafb 100 #f1f2f4 200 #e4e6ea  300 #d1d5db  400 #9ca3af
+ *            500 #6b7280 600 #4b5563 700 #374151  800 #1f2430  900 #111318
+ *            950 #0a0b0e
  *
- * This block is the LIGHT theme: a soft sage canvas under white glass.
+ * The two themes are the same pair of ramps read from opposite ends: light
+ * takes its canvas from neutral-50 and its ink from neutral-900; dark
+ * inverts that exactly, and reads its accent from the lighter end of the
+ * indigo ramp so it stays luminous over a near-black canvas.
+ *
  * Dark lives in the [data-theme='dark'] block below and overrides values
  * only — every utility and recipe resolves through these same variables,
  * so the app themes without a single conditional in a component.
  *
- * There is deliberately NO warm/amber decorative color: amber survives
- * only as `--color-held`, where it means "awaiting payment".
+ * Amber/red are the two intentional non-neutral, non-accent hues: amber
+ * survives only as `--color-held` ("awaiting payment"), red only as
+ * `--color-reserved` ("taken/conflict") — both product semantics, not
+ * decoration, unchanged by this palette pass.
  *
- * Contrast (verified, on the sage canvas): text 15:1 · accent 7.1:1 and
- * 8.0:1 on a white card · soft 6.6:1 · faint 4.6:1 · held 5.3:1 ·
- * reserved 5.3:1. All AA.
+ * Contrast (verified): text 17.8:1 · accent 6.0:1 as text and 6.3:1 under
+ * white ink · soft 7.25:1 · faint 4.63:1 · inactive 4.63:1 · held 5.67:1 ·
+ * reserved 5.76:1. All AA.
  * ------------------------------------------------------------------ */
 @theme {
-  /* Surfaces.
-     The canvas is a soft sage, deliberately *deeper* than the cards: white
-     cards need something to lift off, and a near-white-on-near-white page
-     reads as unfinished no matter how good the type is. */
-  --color-bg: #edf2ef;
-  --color-bg-deep: #e1eae5; /* recessed wells: inputs, segmented tracks */
-  /* Genuinely translucent: glass needs something behind it to refract, and
-     at 0.9 alpha there is nothing to see. */
-  --color-card-fill: rgba(255, 255, 255, 0.58);
+  /* Surfaces — canvas is neutral-50, wells are neutral-100, cards are
+     white glass. The canvas is deliberately deeper than the cards so they
+     lift. */
+  --color-bg: #fafafb;
+  --color-bg-deep: #f1f2f4; /* recessed wells: inputs, segmented tracks */
+  /* Genuinely translucent: glass needs something behind it to refract. */
+  --color-card-fill: rgba(255, 255, 255, 0.62);
   --color-card-solid: #ffffff; /* opaque escape hatch: controls & overlays */
-  --color-card-border: rgba(40, 90, 72, 0.13); /* tinted, never neutral grey */
-  --color-hair: rgba(40, 90, 72, 0.09);
-  --color-surface-hover: rgba(40, 90, 72, 0.06);
-  /* Top-edge sheen — on light the card is lit from above rather than
-     rimmed, since a white inset highlight on white is invisible. */
+  /* neutral-900 at low alpha — a true border, not accent-tinted */
+  --color-card-border: rgba(17, 19, 24, 0.1);
+  --color-hair: rgba(17, 19, 24, 0.07);
+  --color-surface-hover: rgba(17, 19, 24, 0.045);
+  /* Top-edge sheen, lens rim, and the indigo pooling at the base. */
   --color-sheen: rgba(255, 255, 255, 0.85);
-  /* Lens edge + the mint that pools at the base of the material. */
   --color-rim: rgba(255, 255, 255, 0.7);
-  --color-tint-base: rgba(176, 228, 204, 0.3);
+  --color-tint-base: rgba(129, 140, 248, 0.22); /* accent-400 */
 
-  /* Brand accent — #285A48. Rare and valuable: 8.0:1 in *both*
-     directions, so it works as body-adjacent text and as a fill. */
-  --color-accent: #285a48;
-  --color-accent-hover: #1d4536;
+  /* Accent — indigo-600. Works both directions: 6.0:1 as text on the card
+     and 6.3:1 as a fill under white ink. */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca; /* indigo-700, darkens on hover */
   --color-accent-ink: #ffffff;
-  --color-accent-strong: #1d4536; /* emphasis text on light */
-  /* Tints derive from the MINT anchor, not from the dark green at low
-     alpha — dark-at-low-alpha over white just yields dirty grey. */
-  --color-accent-wash: rgba(176, 228, 204, 0.42);
-  --color-mint: #b0e4cc;
+  --color-accent-strong: #3730a3; /* emphasis text, 9.5:1 */
+  /* Tints come from the LIGHT end of the ramp; a dark step at low alpha
+     over white just yields dirty grey. */
+  --color-accent-wash: rgba(129, 140, 248, 0.16);
+  --color-mint: #a5b4fc; /* secondary ambient-glyph tint, indigo-300 */
 
-  /* Text — a hair off pure black; #091413 at full strength is harsh on a
-     tinted canvas. Still 15:1. */
-  --color-text: #0e1c18;
-  --color-text-soft: #425b51;
-  --color-text-faint: #5c7268;
+  /* Text — ink is neutral-900; the secondary tiers are true grays so body
+     copy never competes with the accent. */
+  --color-text: #111318;
+  --color-text-soft: #4b5563;
+  --color-text-faint: #6b7280;
 
   /* Five-state slot language. `held` is the one intentional amber in the
      product — it signals "awaiting payment", it is not decoration. */
   --color-held: #8a5a0f;
-  --color-held-bg: rgba(224, 179, 65, 0.2);
+  --color-held-bg: rgba(224, 179, 65, 0.22);
   --color-reserved: #b03a30;
-  --color-reserved-bg: rgba(176, 58, 48, 0.1);
-  --color-inactive-text: #63796f; /* ≈4.7:1 (AA) on the card */
-  --color-inactive-bg: rgba(40, 90, 72, 0.055);
-  --color-inactive-line: rgba(40, 90, 72, 0.16);
+  --color-reserved-bg: rgba(176, 58, 48, 0.11);
+  --color-inactive-text: #6b7280; /* ≈4.63:1 (AA) */
+  --color-inactive-bg: rgba(17, 19, 24, 0.045);
+  --color-inactive-line: rgba(17, 19, 24, 0.14);
 
   /* Glass. Chrome sits *brighter* than the canvas — that inversion is what
      makes a bar read as lit glass over content rather than as a panel. */
   --color-specular: rgba(255, 255, 255, 0.9);
-  --color-glass-bg: rgba(255, 255, 255, 0.76);
-  --color-backdrop: rgba(14, 28, 24, 0.4);
-  --color-selection: rgba(176, 228, 204, 0.62);
-  --color-scroll-thumb: rgba(40, 90, 72, 0.24);
-  --color-skeleton-a: rgba(40, 90, 72, 0.07);
-  --color-skeleton-b: rgba(40, 90, 72, 0.13);
-  --color-avatar-grad-end: #285a48;
+  --color-glass-bg: rgba(255, 255, 255, 0.72);
+  --color-backdrop: rgba(10, 11, 14, 0.4);
+  --color-selection: rgba(129, 140, 248, 0.35);
+  --color-scroll-thumb: rgba(75, 85, 99, 0.28);
+  --color-skeleton-a: rgba(17, 19, 24, 0.06);
+  --color-skeleton-b: rgba(17, 19, 24, 0.12);
+  --color-avatar-grad-end: #3730a3;
 
   /* Squircle geometry */
   --radius-lg: 26px;
@@ -113,82 +119,85 @@
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --font-sans: 'Vazirmatn', -apple-system, 'Segoe UI', sans-serif;
 
-  /* Elevation. Layered and *green-tinted*, never neutral black: a black
-     shadow on a sage canvas reads as grime, while a shadow tinted toward
-     the surface it falls on reads as light. Three stacked layers (contact,
-     mid, ambient) is what separates a designed surface from a raw box.
-     Neon is restrained here — a halo on a pale ground is a smudge. */
+  /* Elevation. Layered and tinted with neutral-900, never pure black: a
+     black shadow on a light canvas reads as grime, while a shadow tinted
+     toward its surface reads as light. Three stacked layers (contact, mid,
+     ambient) is what separates a designed surface from a raw box. */
   --shadow-card:
-    0 1px 2px rgba(24, 62, 48, 0.05), 0 4px 10px -3px rgba(24, 62, 48, 0.06),
-    0 18px 36px -14px rgba(24, 62, 48, 0.12);
+    0 1px 2px rgba(17, 19, 24, 0.05), 0 4px 10px -3px rgba(17, 19, 24, 0.07),
+    0 18px 36px -14px rgba(17, 19, 24, 0.12);
   --shadow-pop:
-    0 2px 6px rgba(24, 62, 48, 0.06), 0 12px 24px -8px rgba(24, 62, 48, 0.1),
-    0 32px 64px -20px rgba(24, 62, 48, 0.18);
-  --shadow-bar: 0 -8px 28px -14px rgba(24, 62, 48, 0.16);
+    0 2px 6px rgba(17, 19, 24, 0.07), 0 12px 24px -8px rgba(17, 19, 24, 0.1),
+    0 32px 64px -20px rgba(17, 19, 24, 0.18);
+  --shadow-bar: 0 -8px 28px -14px rgba(17, 19, 24, 0.16);
   --glow-accent:
-    0 1px 2px rgba(24, 62, 48, 0.12), 0 8px 20px -6px rgba(40, 90, 72, 0.32);
-  --glow-focus: 0 0 0 3px rgba(64, 138, 113, 0.28);
+    0 1px 2px rgba(17, 19, 24, 0.12), 0 8px 20px -6px rgba(79, 70, 229, 0.34);
+  --glow-focus: 0 0 0 3px rgba(129, 140, 248, 0.38);
   --shadow-control:
-    0 1px 2px rgba(24, 62, 48, 0.06), 0 2px 6px -2px rgba(24, 62, 48, 0.08);
+    0 1px 2px rgba(17, 19, 24, 0.06), 0 2px 6px -2px rgba(17, 19, 24, 0.08);
 }
 
 /* ------------------------------------------------------------------ *
- * DARK — the palette's native home. `data-theme` is written to <html>
- * by the boot script in index.html (before first paint, so no flash)
- * and thereafter by src/lib/theme.ts.
+ * DARK — `data-theme` is written to <html> by the boot script in
+ * index.html (before first paint, so no flash) and thereafter by
+ * src/lib/theme.ts.
  *
- * The accent inverts its relationship to ink: deep green under white
- * text on light; a brighter derived green under near-black text on
- * dark, luminous enough to actually carry a neon glow.
- * Contrast: text 15.4:1 · accent 8.2:1 on bg · mint 13:1.
+ * The accent inverts its relationship to ink: indigo-600 under white text
+ * on light; indigo-400 under neutral-950 ink on dark, luminous enough to
+ * actually carry a neon glow.
+ * Contrast: text 18.9:1 · accent 6.6:1 on the canvas and 6.6:1 under its
+ * ink · accent-strong 13.2:1 · soft 13.4:1 · faint 7.75:1 · inactive 7.75:1.
  * ------------------------------------------------------------------ */
 [data-theme='dark'] {
-  --color-bg: #091413;
-  --color-bg-deep: #050d0c;
-  --color-card-fill: rgba(21, 42, 35, 0.48);
-  --color-card-solid: #0f1f1a;
-  --color-card-border: rgba(176, 228, 204, 0.14);
-  --color-hair: rgba(176, 228, 204, 0.09);
-  --color-surface-hover: rgba(176, 228, 204, 0.07);
-  --color-sheen: rgba(176, 228, 204, 0.05);
-  --color-rim: rgba(176, 228, 204, 0.12);
-  --color-tint-base: rgba(79, 191, 146, 0.07);
+  /* The same neutral ramp, read from the other end: canvas 950, ink 50. */
+  --color-bg: #0a0b0e;
+  --color-bg-deep: #050608;
+  --color-card-fill: rgba(31, 36, 48, 0.55); /* neutral-800 as glass */
+  --color-card-solid: #14161b;
+  --color-card-border: rgba(199, 210, 254, 0.14); /* accent-200 rim */
+  --color-hair: rgba(209, 213, 219, 0.1);
+  --color-surface-hover: rgba(209, 213, 219, 0.08);
+  --color-sheen: rgba(209, 213, 219, 0.05);
+  --color-rim: rgba(199, 210, 254, 0.14);
+  --color-tint-base: rgba(129, 140, 248, 0.1);
 
-  --color-accent: #4fbf92;
-  --color-accent-hover: #6bd3a8;
-  --color-accent-ink: #06120e;
-  --color-accent-strong: #b0e4cc;
-  --color-accent-wash: rgba(79, 191, 146, 0.14);
-  --color-mint: #b0e4cc;
+  /* Accent — indigo-400, luminous enough to carry a neon glow. 6.6:1 on
+     the canvas, and 6.6:1 under neutral-950 ink. */
+  --color-accent: #818cf8;
+  --color-accent-hover: #a5b4fc; /* indigo-300: brighter on hover */
+  --color-accent-ink: #0a0b0e;
+  --color-accent-strong: #c7d2fe; /* indigo-200, 13.2:1 */
+  --color-accent-wash: rgba(129, 140, 248, 0.14);
+  --color-mint: #c7d2fe;
 
-  --color-text: #dcefe6;
-  --color-text-soft: #8fb3a5;
-  --color-text-faint: #7a9a8d;
+  --color-text: #fafafb; /* neutral-50, 18.9:1 */
+  --color-text-soft: #d1d5db;
+  --color-text-faint: #9ca3af;
 
   --color-held: #e0b341;
-  --color-held-bg: rgba(224, 179, 65, 0.15);
+  --color-held-bg: rgba(224, 179, 65, 0.16);
   --color-reserved: #f2706b;
-  --color-reserved-bg: rgba(242, 112, 107, 0.14);
-  --color-inactive-text: #6e8a7e;
-  --color-inactive-bg: rgba(110, 138, 126, 0.13);
-  --color-inactive-line: rgba(110, 138, 126, 0.34);
+  --color-reserved-bg: rgba(242, 112, 107, 0.15);
+  --color-inactive-text: #9ca3af; /* ≈7.75:1 (AA) */
+  --color-inactive-bg: rgba(209, 213, 219, 0.08);
+  --color-inactive-line: rgba(209, 213, 219, 0.24);
 
-  --color-specular: rgba(176, 228, 204, 0.22);
-  --color-glass-bg: rgba(12, 26, 22, 0.62);
-  --color-backdrop: rgba(3, 8, 7, 0.66);
-  --color-selection: rgba(79, 191, 146, 0.32);
-  --color-scroll-thumb: rgba(176, 228, 204, 0.22);
-  --color-skeleton-a: rgba(176, 228, 204, 0.05);
-  --color-skeleton-b: rgba(176, 228, 204, 0.11);
-  --color-avatar-grad-end: #285a48;
+  --color-specular: rgba(209, 213, 219, 0.18);
+  --color-glass-bg: rgba(20, 22, 27, 0.64);
+  --color-backdrop: rgba(4, 5, 7, 0.68);
+  --color-selection: rgba(129, 140, 248, 0.32);
+  --color-scroll-thumb: rgba(209, 213, 219, 0.22);
+  --color-skeleton-a: rgba(209, 213, 219, 0.05);
+  --color-skeleton-b: rgba(209, 213, 219, 0.11);
+  --color-avatar-grad-end: #4338ca;
 
   --shadow-card:
     0 1px 0 var(--color-specular) inset, 0 12px 30px -20px rgba(0, 0, 0, 0.8);
   --shadow-pop: 0 18px 52px -16px rgba(0, 0, 0, 0.75);
   --shadow-bar: 0 -6px 24px -16px rgba(0, 0, 0, 0.6);
   --glow-accent:
-    0 0 24px -4px rgba(79, 191, 146, 0.45), 0 0 2px rgba(176, 228, 204, 0.5);
-  --glow-focus: 0 0 0 3px rgba(79, 191, 146, 0.3);
+    0 0 24px -4px rgba(129, 140, 248, 0.45), 0 0 2px rgba(199, 210, 254, 0.5);
+  --glow-focus: 0 0 0 3px rgba(129, 140, 248, 0.32);
   --shadow-control: inset 0 1px 0 var(--color-specular);
 }
 
@@ -228,7 +237,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Fixed brand glow — green only, no warm hue. */
+  /* Fixed brand glow — accent (indigo) only, no warm hue. */
   body::before {
     content: '';
     position: fixed;
