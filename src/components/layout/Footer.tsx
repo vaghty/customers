@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { CalendarIcon } from '@/components/icons';
+import { TrustSeal } from '@/components/TrustSeal';
 import { strings } from '@/lib/strings';
 
 const NAV_LINK =
@@ -53,7 +54,9 @@ export function Footer() {
             ))}
           </nav>
 
-          {/* Legal — placeholders until the pages exist */}
+          {/* Legal — placeholders until the pages exist. The trust seal lives
+              here because it is the same kind of claim: who stands behind the
+              site. Unlike the placeholders, it is a real destination. */}
           <div className="flex flex-col gap-2">
             <h2 className="vg-card-title mb-0">{strings.footer.legalTitle}</h2>
             <span className="text-[0.8rem] text-text-faint">
@@ -62,6 +65,7 @@ export function Footer() {
             <span className="text-[0.8rem] text-text-faint">
               {strings.footer.terms}
             </span>
+            <TrustSeal />
           </div>
         </div>
 
