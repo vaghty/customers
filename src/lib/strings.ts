@@ -268,9 +268,11 @@ export const strings = {
       benefit2: 'پرداخت پیش از نوبت؛ کنسلیِ بی‌جبران، تمام',
       benefit3: 'تقویم زنده و مدیریت خودکار نوبت‌ها',
       benefit4: 'بدون منشی، بدون تماس تلفنی',
-      cta: 'داشبورد ارائه‌دهندگان',
-      comingSoon: 'به‌زودی',
-      note: 'به‌زودی می‌توانی کسب‌وکارت را در وقتی ثبت کنی.',
+      cta: 'رایگان شروع کنید',
+      // Mirrors the providers landing page's own hero CTA and note, so the two
+      // surfaces make the same promise — the link goes straight there.
+      ctaSecondary: 'قبلاً ثبت‌نام کرده‌اید؟ ورود',
+      note: 'بدون اشتراک ماهانه — بدون هزینه راه‌اندازی.',
     },
   },
 

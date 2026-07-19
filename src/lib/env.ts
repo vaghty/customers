@@ -14,3 +14,12 @@ export const UPLOADS_BASE_URL = required(
   'VITE_UPLOADS_BASE_URL',
   import.meta.env.VITE_UPLOADS_BASE_URL,
 );
+
+/**
+ * The provider dashboard, a separate origin (`providers.vaghty.com`). Only the
+ * landing page's business section links to it — this app never calls it.
+ */
+export const PROVIDERS_BASE_URL = required(
+  'VITE_PROVIDERS_BASE_URL',
+  import.meta.env.VITE_PROVIDERS_BASE_URL,
+);

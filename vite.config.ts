@@ -18,22 +18,28 @@ export default defineConfig(({ mode }) => {
   // and trips the deploy script's `grep -rq 'localhost:3000' dist/` guard.
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
+  // Fail the build rather than ship a bundle that white-screens. `src/lib/env.ts`
+  // throws at module load if any of these is missing, which takes down every
+  // page — and nothing else would catch it: the build succeeds, the deploy
+  // script's `grep localhost` guard passes, and the failure only appears in a
+  // browser. Checking here turns a production outage into a failed deploy.
+  const REQUIRED_ENV = [
+    'VITE_API_BASE_URL',
+    'VITE_UPLOADS_BASE_URL',
+    'VITE_PROVIDERS_BASE_URL',
+  ] as const;
+  const missing = REQUIRED_ENV.filter((key) => !env[key]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variable(s) for build: ${missing.join(', ')}`,
+    );
+  }
+
   // Resolved at config time and baked into the generated sw.js. It cannot be a
   // closure over import.meta.env: `urlPattern` functions are serialised as
   // source text into the worker, where those bindings do not exist, so the rule
-  // would silently never match.
-  //
-  // Throws rather than defaulting, on the same principle as src/lib/env.ts and
-  // the deploy script's own preflight checks: a wrong origin here fails silently
-  // (images just stop being cached), which is exactly the kind of bug that
-  // survives to production.
-  const uploadsBaseUrl = env.VITE_UPLOADS_BASE_URL;
-  if (!uploadsBaseUrl) {
-    throw new Error(
-      'VITE_UPLOADS_BASE_URL is required at build time to generate the service worker uploads cache rule.',
-    );
-  }
-  const uploadsOrigin = new URL(uploadsBaseUrl).origin;
+  // would silently never match — images would just quietly stop being cached.
+  const uploadsOrigin = new URL(env.VITE_UPLOADS_BASE_URL!).origin;
   const uploadsPattern = new RegExp(
     `^${uploadsOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/uploads/`,
   );

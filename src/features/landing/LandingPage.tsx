@@ -15,6 +15,7 @@ import {
 } from '@/components/icons';
 import { faDigits } from '@/lib/format';
 import { strings } from '@/lib/strings';
+import { PROVIDERS_BASE_URL } from '@/lib/env';
 
 const L = strings.landing;
 
@@ -294,13 +295,23 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+          {/* The provider dashboard is a separate origin, so these are plain
+              anchors rather than wouter <Link>s — a client-side route would
+              never resolve. Same tab on purpose: a business owner clicking this
+              is leaving to sign up, not opening a reference. */}
           <div className="flex flex-wrap items-center gap-3 border-t border-hair pt-4">
-            <Button variant="primary" disabled>
+            <a
+              href={PROVIDERS_BASE_URL}
+              className="vg-btn vg-btn-primary px-[1.3rem] py-[0.8rem] text-[0.88rem]"
+            >
               {L.business.cta}
-            </Button>
-            <span className="inline-flex items-center rounded-full bg-accent-wash px-3 py-1 text-[0.72rem] font-semibold text-accent-strong">
-              {L.business.comingSoon}
-            </span>
+            </a>
+            <a
+              href={`${PROVIDERS_BASE_URL}/login`}
+              className="text-[0.8rem] text-accent-hover underline underline-offset-2"
+            >
+              {L.business.ctaSecondary}
+            </a>
             <span className="text-[0.75rem] text-text-faint">
               {L.business.note}
             </span>
