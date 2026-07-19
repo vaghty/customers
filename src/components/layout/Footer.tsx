@@ -2,6 +2,9 @@ import { Link } from 'wouter';
 import { CalendarIcon } from '@/components/icons';
 import { TrustSeal } from '@/components/TrustSeal';
 import { strings } from '@/lib/strings';
+// Function-only import: the guide itself lives in the PWA chunk, so linking to
+// it from here costs a few bytes rather than pulling the sheet into the footer.
+import { openInstallGuide } from '@/pwa/guideBus';
 
 const NAV_LINK =
   'text-[0.8rem] text-text-soft transition-colors duration-150 ease-(--ease) hover:text-accent rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2';
@@ -65,6 +68,16 @@ export function Footer() {
             <span className="text-[0.8rem] text-text-faint">
               {strings.footer.terms}
             </span>
+            {/* The permanent way back to the install guide. Without it, anyone
+                who dismissed the banner — or who is in an in-app browser and
+                never saw one — has no route to the instructions at all. */}
+            <button
+              type="button"
+              onClick={openInstallGuide}
+              className="text-start text-[0.8rem] text-text-soft underline underline-offset-2 hover:text-text"
+            >
+              {strings.pwa.guideOpen}
+            </button>
             <TrustSeal />
           </div>
         </div>
