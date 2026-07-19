@@ -31,7 +31,11 @@ export function ReserveBar({
 }: ReserveBarProps) {
   const totalLine =
     selectedServiceCount > 0
-      ? `${formatDuration(totalDurationMin)} · ${formatToman(totalPriceRial)}`
+      ? `${formatDuration(totalDurationMin)} · ${
+          totalPriceRial === 0
+            ? strings.payments.freeBadge
+            : formatToman(totalPriceRial)
+        }`
       : strings.services.selectPrompt;
 
   let metaLine: string = strings.booking.reserveMetaNoSelection;

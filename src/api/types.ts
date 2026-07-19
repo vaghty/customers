@@ -139,7 +139,10 @@ export interface CreateReservationRequest {
 
 export interface CreateReservationResponse {
   id: string;
-  status: 'held';
+  /** `confirmed` when the booking cost nothing — the backend confirms a free
+   *  reservation on creation, because there is no payment to wait for. */
+  status: 'held' | 'confirmed';
+  /** Null for a free booking: a confirmed reservation has no hold deadline. */
   expiresAt: string | null;
   totalPriceRial: number;
   totalDurationMin: number;
@@ -192,4 +195,16 @@ export interface PaymentResponse {
   gatewayVerificationRef: string | null;
   verifiedAt: string | null;
   createdAt: string;
+}
+
+/**
+ * Platform capabilities, read at boot from GET /public/config.
+ *
+ * Never hardcoded: "payments are off" is a temporary state, and a cached
+ * build that assumed it would keep refusing paid bookings after the gateway
+ * went live.
+ */
+export interface PublicConfigResponse {
+  paymentsEnabled: boolean;
+  bookingFeeRial: number;
 }

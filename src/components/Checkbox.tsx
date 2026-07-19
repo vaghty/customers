@@ -17,8 +17,12 @@ interface CheckboxProps extends Omit<
 export function Checkbox({ children, className, ...rest }: CheckboxProps) {
   return (
     <label
+      // The browser already swallows clicks on a label whose input is
+      // disabled; the cursor has to be told separately, or the row still
+      // invites a tap that does nothing.
       className={[
-        'flex items-center gap-[0.7rem] cursor-pointer',
+        'flex items-center gap-[0.7rem]',
+        rest.disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className ?? '',
       ]
         .filter(Boolean)

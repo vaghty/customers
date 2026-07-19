@@ -8,6 +8,10 @@ interface ServicePickerProps {
   services: PublicService[];
   selectedIds: Set<string>;
   onToggle: (serviceId: string) => void;
+  /** When false, only zero-price services can be booked — the backend
+   *  refuses anything with a total above zero (PAYMENTS_DISABLED), so a paid
+   *  row is rendered unselectable rather than failing at checkout. */
+  paymentsEnabled?: boolean;
   delay?: number;
   className?: string;
 }
@@ -23,6 +27,7 @@ export function ServicePicker({
   services,
   selectedIds,
   onToggle,
+  paymentsEnabled = true,
   delay,
   className,
 }: ServicePickerProps) {
@@ -37,16 +42,21 @@ export function ServicePicker({
       <div className="flex flex-col gap-1.5">
         {services.map((service) => {
           const isSelected = selectedIds.has(service.id);
+          const isFree = service.priceRial === 0;
+          const blocked = !paymentsEnabled && !isFree;
           return (
             <Checkbox
               key={service.id}
               checked={isSelected}
+              disabled={blocked}
               onChange={() => onToggle(service.id)}
               className={[
                 'rounded-md border px-3 py-3 transition-colors duration-150 ease-(--ease)',
-                isSelected
-                  ? 'border-accent/40 bg-accent-wash'
-                  : 'border-transparent hover:bg-surface-hover',
+                blocked
+                  ? 'border-transparent opacity-55'
+                  : isSelected
+                    ? 'border-accent/40 bg-accent-wash'
+                    : 'border-transparent hover:bg-surface-hover',
               ].join(' ')}
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -55,10 +65,13 @@ export function ServicePicker({
                 </span>
                 <span className="text-[0.78rem] text-text-faint [font-variant-numeric:tabular-nums]">
                   {formatDuration(service.durationMin)}
+                  {blocked ? ` · ${strings.payments.paidServiceBadge}` : ''}
                 </span>
               </span>
               <span className="flex-none text-[0.95rem] font-bold text-text [font-variant-numeric:tabular-nums]">
-                {formatToman(service.priceRial)}
+                {isFree
+                  ? strings.payments.freeBadge
+                  : formatToman(service.priceRial)}
               </span>
             </Checkbox>
           );
@@ -73,7 +86,10 @@ export function ServicePicker({
         </span>
         {selected.length > 0 && (
           <strong className="text-[1rem] text-accent [font-variant-numeric:tabular-nums]">
-            {formatDuration(totalDurationMin)} · {formatToman(totalPriceRial)}
+            {formatDuration(totalDurationMin)} ·{' '}
+            {totalPriceRial === 0
+              ? strings.payments.freeBadge
+              : formatToman(totalPriceRial)}
           </strong>
         )}
       </div>

@@ -72,7 +72,9 @@ describe('request — success & headers', () => {
 
     expect(result).toEqual({ value: 42 });
     expect(urlOf(0)).toBe(`${API_BASE_URL}/public/providers/x`);
-    expect(headersOf(0)?.['content-type']).toBe('application/json');
+    // A bodyless GET must not declare a JSON content-type — this previously
+    // asserted the opposite, which is what let the bodyless-POST bug through.
+    expect(headersOf(0)?.['content-type']).toBeUndefined();
     expect(headersOf(0)?.['x-lang']).toBe('fa');
     expect(headersOf(0)?.['authorization']).toBeUndefined();
   });
@@ -92,6 +94,29 @@ describe('request — success & headers', () => {
     await request('/clients/me', { auth: true });
 
     expect(headersOf(0)?.['authorization']).toBeUndefined();
+  });
+
+  it('omits content-type on a bodyless POST', async () => {
+    // Regression: Fastify rejects an empty body that still declares
+    // `application/json` ("Body cannot be empty..."), which surfaced as a 500
+    // on the client-side cancel and confirm endpoints.
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await request('/reservations/abc/cancel', { method: 'POST' });
+
+    expect(headersOf(0)?.['content-type']).toBeUndefined();
+    expect(initOf(0)?.body).toBeUndefined();
+  });
+
+  it('sets content-type when a body is actually sent', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await request('/reservations/abc/dispute', {
+      method: 'POST',
+      body: { reason: 'did not show up at all' },
+    });
+
+    expect(headersOf(0)?.['content-type']).toBe('application/json');
   });
 
   it('resolves to undefined on 204 without reading the body', async () => {

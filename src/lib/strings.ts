@@ -50,6 +50,18 @@ export const strings = {
       `ارسال دوباره تا ${seconds} ثانیه دیگر`,
     editPhone: 'ویرایش شماره',
   },
+  payments: {
+    disabledBanner:
+      'پرداخت آنلاین به‌زودی فعال می‌شود. تا آن زمان فقط خدمات رایگان این متخصص قابل رزرو هستند.',
+    paidServiceBadge: 'فعلاً غیرقابل رزرو',
+    paidServiceHint: 'رزرو این خدمت پس از فعال‌شدن پرداخت آنلاین ممکن می‌شود.',
+    freeBadge: 'رایگان',
+    freeConfirmedTitle: 'نوبت شما ثبت شد',
+    freeConfirmedBody:
+      'این خدمت رایگان است و نیازی به پرداخت ندارد. نوبت شما قطعی شده است.',
+    reserveFree: 'رزرو رایگان',
+  },
+
   errors: {
     VALIDATION_ERROR: 'اطلاعات وارد شده معتبر نیست.',
     OTP_INVALID: 'کد وارد شده نادرست است.',
@@ -60,6 +72,9 @@ export const strings = {
     PROVIDER_NOT_FOUND: 'چنین صفحه‌ای پیدا نشد.',
     DATE_OUT_OF_RANGE: 'این تاریخ خارج از بازه رزرو است.',
     SLOT_UNAVAILABLE: 'این زمان دیگر آزاد نیست.',
+    PAYMENTS_DISABLED:
+      'پرداخت آنلاین هنوز فعال نشده است. فعلاً فقط خدمات رایگان قابل رزرو هستند.',
+    PAYMENT_NOT_REQUIRED: 'این نوبت رایگان است و نیازی به پرداخت ندارد.',
     SERVICE_NOT_AVAILABLE: 'یکی از خدمات انتخابی دیگر در دسترس نیست.',
     HOLD_EXPIRED: 'مهلت پرداخت تمام شد.',
     INVALID_STATE_TRANSITION: 'این عملیات روی این رزرو ممکن نیست.',

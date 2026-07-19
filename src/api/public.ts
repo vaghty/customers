@@ -3,7 +3,16 @@ import type {
   PublicProviderResponse,
   DayAvailabilityResponse,
   NextAvailableResponse,
+  PublicConfigResponse,
 } from '@/api/types';
+
+export function getConfig(options?: {
+  signal?: AbortSignal;
+}): Promise<PublicConfigResponse> {
+  return request<PublicConfigResponse>('/public/config', {
+    signal: options?.signal,
+  });
+}
 
 export function getProvider(
   username: string,

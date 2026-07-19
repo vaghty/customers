@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RouteComponentProps } from 'wouter';
+import { useLocation, type RouteComponentProps } from 'wouter';
 import { Card, CardTitle } from '@/components/Card';
 import { ErrorState } from '@/components/ErrorState';
 import { Skeleton } from '@/components/Skeleton';
@@ -28,6 +28,7 @@ import { Legend } from '@/features/provider-profile/Legend';
 import { ProviderHero } from '@/features/provider-profile/ProviderHero';
 import { ReserveBar } from '@/features/provider-profile/ReserveBar';
 import { ServicePicker } from '@/features/provider-profile/ServicePicker';
+import { usePlatformConfig } from '@/features/provider-profile/usePlatformConfig';
 import {
   MAX_BOOKING_HORIZON_DAYS,
   applyHeldRange,
@@ -41,7 +42,18 @@ import { useProvider } from '@/features/provider-profile/useProvider';
 
 const TOAST_DURATION_MS = 3500;
 const DEFAULT_DURATION_MIN = 30;
-const JUMP_MAX_DAY_ADVANCES = 7;
+/**
+ * How many days the jump may walk forward when the slot the server named
+ * cannot be placed on the grid.
+ *
+ * Was 7, which turned a single unplaceable answer into a silent skip of up to
+ * a week — the symptom being "next available" landing two or three days past a
+ * slot that was bookable today. The server now snaps its answer to the same
+ * 30-minute grid this page renders, so a miss means a genuine race (someone
+ * booked it in between), and one retry covers that. Anything beyond one is
+ * the client second-guessing the server, which is how the days got skipped.
+ */
+const JUMP_MAX_DAY_ADVANCES = 1;
 
 interface Selection {
   date: string;
@@ -77,6 +89,13 @@ export default function ProviderPage({ params }: ProviderPageProps) {
   );
 
   const [date, setDate] = useState(today);
+  const [, navigate] = useLocation();
+  const platformConfig = usePlatformConfig();
+  // Assume payments work until the server says otherwise: a failed config
+  // fetch must not silently strip a provider's paid services off the page.
+  // The backend refuses the booking authoritatively either way.
+  const paymentsEnabled = platformConfig.data?.paymentsEnabled ?? true;
+
   const [selectedServiceIds, setSelectedServiceIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -253,6 +272,16 @@ export default function ProviderPage({ params }: ProviderPageProps) {
         serviceIds: Array.from(selectedServiceIds),
         startTime: selectedStartTime.toISOString(),
       });
+      if (res.status === 'confirmed') {
+        // Free booking: the backend confirmed it on creation because there is
+        // nothing to pay. Skip the hold sheet and the gateway entirely and
+        // land on the same success screen a paid booking reaches.
+        pendingReservation.save(res.id);
+        setSelection(null);
+        navigate('/payment/success');
+        return;
+      }
+
       setActiveHold({
         id: res.id,
         expiresAt: res.expiresAt,
@@ -452,6 +481,16 @@ export default function ProviderPage({ params }: ProviderPageProps) {
           />
         )}
 
+        {!paymentsEnabled &&
+          provider.data?.services.some((s) => s.priceRial > 0) && (
+            <p
+              role="status"
+              className="rounded-md border border-held/40 bg-held-bg px-3 py-2.5 text-[0.82rem] leading-relaxed text-held min-[960px]:[grid-area:services]"
+            >
+              {strings.payments.disabledBanner}
+            </p>
+          )}
+
         {provider.loading || !provider.data ? (
           <ServicePickerSkeleton
             className="min-[960px]:[grid-area:services]"
@@ -462,6 +501,7 @@ export default function ProviderPage({ params }: ProviderPageProps) {
             services={provider.data.services}
             selectedIds={selectedServiceIds}
             onToggle={handleToggleService}
+            paymentsEnabled={paymentsEnabled}
             delay={0.08}
             className="min-[960px]:[grid-area:services]"
           />
