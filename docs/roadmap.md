@@ -61,7 +61,35 @@ These were decided with the product owner. Deviating from them requires explicit
 | Tests | Vitest (dev-only dependency) | Pure-logic unit tests (slot math, formatters) |
 
 **Allowed runtime dependencies: `react`, `react-dom`, `wouter`. Nothing else.**
-Dev dependencies allowed: `vite`, `@vitejs/plugin-react-swc`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `eslint` (+ typescript-eslint, react-hooks plugin, prettier), `vitest`. Adding **any** other package requires written justification against the performance budget and owner approval. Explicitly banned: axios, lodash, moment/dayjs/date-fns, redux/zustand/jotai, i18next, styled-components/emotion, any component library, any icon library (inline the few SVGs needed).
+Dev dependencies allowed: `vite`, `@vitejs/plugin-react-swc`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `eslint` (+ typescript-eslint, react-hooks plugin, prettier), `vitest`, `vite-plugin-pwa` (justified below). Adding **any** other package requires written justification against the performance budget and owner approval. Explicitly banned: axios, lodash, moment/dayjs/date-fns, redux/zustand/jotai, i18next, styled-components/emotion, any component library, any icon library (inline the few SVGs needed).
+
+### 2.1 Justification: `vite-plugin-pwa` (dev dependency)
+
+Required by the dependency policy above. Added when the app was made installable.
+
+**What it does here, and only here:** generates `sw.js` and `manifest.webmanifest` at build
+time. Nothing it ships is imported by application code.
+
+**Why not hand-written.** Every other piece of this feature *is* hand-written — the
+registration and update handshake in `src/pwa/registerPwa.ts` is ~40 lines against the native
+`navigator.serviceWorker` API, and the manifest is typed data in `src/pwa/manifest.ts`. The one
+genuinely painful part is the precache manifest: it has to enumerate every content-hashed
+chunk Rollup emits, including the lazy route chunks, and regenerate their revisions on every
+build. Hand-maintaining that means writing a Rollup plugin to emit a build manifest and a
+worker to consume it — reimplementing Workbox, with a bug surface, to avoid a build-time
+dependency.
+
+**Cost to the bundle: zero.** `strategies: 'generateSW'` emits `sw.js` and `workbox-*.js` as
+separate top-level files that the app never imports. We deliberately do **not** use
+`virtual:pwa-register`, which would pull `workbox-window` (~2 KB gzip) into the app bundle to
+do what `registerPwa.ts` already does. Measured effect on the `/{username}` route: **+0.78 KB
+gzip** (78.3 → 80.7 of an 85 KB budget), all of it our own code — Persian copy in `strings.ts`,
+the connectivity hook, and two `lazy()` references. The PWA UI itself is a separate 1.5 KB
+chunk that only loads when idle.
+
+**Escape hatch:** removing the plugin means deleting the `VitePWA({...})` block and shipping
+one build with `selfDestroying: true` first (see `docs/server.md` §9.2). The `src/pwa/` modules
+have no dependency on it.
 
 ---
 

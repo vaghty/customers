@@ -12,6 +12,7 @@ import { formatDuration, formatPhone, formatToman } from '@/lib/format';
 import { errorMessage, strings } from '@/lib/strings';
 import { jalaliDayLabel, tehranDateOf, tehranTimeLabel } from '@/lib/time';
 import * as pendingReservation from '@/features/booking/pendingReservation';
+import { markHasBooked } from '@/pwa/storage';
 
 const MAX_POLL_ATTEMPTS = 15;
 const POLL_INTERVAL_MS = 3000;
@@ -98,6 +99,15 @@ export default function PaymentSuccessPage() {
       if (timeoutHandle) clearTimeout(timeoutHandle);
     };
   }, [sessionStatus, retryTick]);
+
+  // Feeds the install prompt's trigger policy. Someone who has paid for a
+  // booking is the one audience for whom "install this" is plausibly welcome,
+  // and it is the only place in the app that fact is known.
+  useEffect(() => {
+    if (state.kind === 'confirmed' || state.kind === 'generic') {
+      markHasBooked();
+    }
+  }, [state.kind]);
 
   function handleRetry() {
     setRetryTick((t) => t + 1);

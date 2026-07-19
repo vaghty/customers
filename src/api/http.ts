@@ -32,6 +32,35 @@ export function onAuthFailure(listener: () => void): () => void {
   return () => authFailureListeners.delete(listener);
 }
 
+type Reachability = 'reachable' | 'unreachable';
+
+const reachabilityListeners = new Set<(state: Reachability) => void>();
+
+/**
+ * Subscribed by `useConnectivity` to drive the offline banner.
+ *
+ * Reaching the API is the only connectivity signal worth trusting here.
+ * `navigator.onLine` reports whether the device has a network interface with a
+ * route, which on the networks this app runs over — captive portals, filtered
+ * ISPs, mobile data that attaches but does not route — is routinely `true` while
+ * every request fails. Its useful signal is the negative one; `useConnectivity`
+ * combines both.
+ *
+ * Lives here, alongside `onAuthFailure`, so `api/` stays free of React imports.
+ */
+export function onReachabilityChange(
+  listener: (state: Reachability) => void,
+): () => void {
+  reachabilityListeners.add(listener);
+  return () => reachabilityListeners.delete(listener);
+}
+
+function emitReachability(state: Reachability): void {
+  for (const listener of reachabilityListeners) {
+    listener(state);
+  }
+}
+
 async function rawRequest<T>(
   path: string,
   options: RequestOptions,
@@ -72,12 +101,22 @@ async function rawRequest<T>(
     // Network failure / offline / DNS / CORS — also caught here on an
     // intentional AbortController.abort(); callers guard on signal.aborted
     // before surfacing, so an aborted request never reaches the UI.
+    //
+    // An abort is not evidence the API is unreachable, so it must not flip the
+    // offline banner on — day-switching in the timetable aborts in-flight
+    // requests constantly.
+    if (!options.signal?.aborted) {
+      emitReachability('unreachable');
+    }
     throw new ApiError({
       code: 'NETWORK_ERROR',
       status: 0,
       message: 'ارتباط با سرور برقرار نشد.',
     });
   }
+
+  // Any answer at all — including a 4xx or 5xx — proves the API is reachable.
+  emitReachability('reachable');
 
   if (response.status === 204) {
     return undefined as T;

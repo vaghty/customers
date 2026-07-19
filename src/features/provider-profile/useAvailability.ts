@@ -4,6 +4,7 @@ import { ApiError } from '@/api/errors';
 import type { DayAvailabilityResponse } from '@/api/types';
 import { strings } from '@/lib/strings';
 import { usePolling } from '@/lib/usePolling';
+import { useConnectivity } from '@/lib/useConnectivity';
 
 const POLL_INTERVAL_MS = 20_000;
 
@@ -69,7 +70,14 @@ export function useAvailability(
   }, [username, date, tick]);
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
-  usePolling(refetch, POLL_INTERVAL_MS);
+  // Paused while the API is unreachable: a phone out of coverage would
+  // otherwise fire a doomed request every 20 seconds. The hook fires an
+  // immediate catch-up call the moment connectivity returns, so the timetable
+  // refreshes on reconnect rather than after a full interval.
+  const connectivity = useConnectivity();
+  usePolling(refetch, POLL_INTERVAL_MS, {
+    enabled: connectivity === 'online',
+  });
 
   return { ...state, refetch };
 }

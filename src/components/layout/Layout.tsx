@@ -13,6 +13,10 @@ const BottomNav = lazy(() => import('@/components/layout/BottomNav'));
 // and it keeps the themed glyph set off the provider route's critical path.
 const AmbientBackdrop = lazy(() => import('@/components/AmbientBackdrop'));
 
+// Offline bar + update/install prompts. Lazy for the same reason: none of it
+// renders on a first visit, and the provider route has ~5 KB gzip of headroom.
+const PwaSurfaces = lazy(() => import('@/pwa/PwaSurfaces'));
+
 interface LayoutProps {
   children: ReactNode;
 }
@@ -33,6 +37,12 @@ export function Layout({ children }: LayoutProps) {
           navigation. */}
       <Suspense fallback={null}>
         <AmbientBackdrop />
+      </Suspense>
+
+      {/* Before the header so the offline bar pushes it down rather than
+          covering it — a warning that hides the back button is worse than none. */}
+      <Suspense fallback={null}>
+        <PwaSurfaces />
       </Suspense>
 
       <Header variant={chrome.header} share={chrome.share} />

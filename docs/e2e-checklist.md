@@ -38,6 +38,34 @@ Each row: **Steps → Expected → Result**.
 | 9 | **Polling propagation** | Browser A views `/{username}`; browser B books one of A's visible free slots | Within ≤20 s (polling) A's grid shows that slot red «رزرو شده» with no user action in A | ☐ |
 | 10 | **Unknown username** | Open `/{does-not-exist}` (also try a pending/suspended provider) | Friendly 404 «چنین صفحه‌ای پیدا نشد.» — identical for not-found and non-approved providers | ☐ |
 
+## PWA (added with the installable-app work)
+
+Ordered so a failure short-circuits the rest. Rows 1–4 are desktop Chrome against
+`yarn build && yarn preview`; rows 5+ need real devices.
+
+| # | Scenario | Steps | Expected | ✅/❌ |
+|---|---|---|---|---|
+| P1 | **Build output** | `yarn build`, inspect `dist/` | `sw.js`, `manifest.webmanifest`, `workbox-*.js` present; the precache manifest lists `index.html`, all `assets/*`, both `fonts/*.woff2`, all `icons/*` — and **no `.map` files** | ☐ |
+| P2 | **Installability** | DevTools → Application → Manifest | No errors; icons render; "Installable" with no warnings; Service Workers shows scope `/`, status activated | ☐ |
+| P3 | **`/sw.js` is not the SPA shell** | `curl -I https://vaghty.com/sw.js`, then `curl -I https://vaghty.com/sw-typo.js` | First: `Content-Type: application/javascript` + `Cache-Control: no-store`. Second: **404, not `text/html`**. A `text/html` here silently disables all future updates | ☐ |
+| P4 | **Availability is never cached** | Load `/{username}`, watch the Network panel across several 20 s polls | Availability requests always hit the network; never `(from ServiceWorker cache)`. Application → Cache Storage contains **zero JSON entries** — only `vaghty-uploads-v1` with images | ☐ |
+| P5 | **Offline shell** | DevTools offline → reload `/{username}` | Shell renders; offline bar «اتصال اینترنت برقرار نیست…» appears above the header; last-fetched rows stay visible; **no** Chrome dino | ☐ |
+| P6 | **Offline navigation** | Still offline, visit `/`, `/login`, `/profile`, `/payment/success`, `/nonexistent-user` | Each renders the shell (friendly 404 for the last) | ☐ |
+| P7 | **Reconnect** | Restore the network | Offline bar clears and availability refetches within a tick — not after a full 20 s interval | ☐ |
+| P8 | **No request replay** | Go offline, trigger 3–4 authed requests, come back online | **No replayed requests** in the network log, and the session is still valid. If the token family were being replayed you would be logged out of every device — that is the tell | ☐ |
+| P9 | **Update flow** | Deploy a rebuilt `dist` with one changed string; reload once | «نسخهٔ جدید آماده است» banner appears; the page has **not** reloaded itself | ☐ |
+| P10 | **Update deferral** | Tap «بعداً», then reload; repeat 3× | Dismisses cleanly and the app keeps working on the old bundle; banner returns on reload; after the 3rd dismissal it becomes non-dismissible | ☐ |
+| P11 | **Update applied** | Tap «بروزرسانی» | Page reloads, new string visible, waiting worker gone, old precache cleaned up | ☐ |
+| P12 | **No update prompt during payment** | Trigger an update while sitting on `/payment/success` | Banner does **not** appear | ☐ |
+| P13 | **iOS install** *(real device — the Simulator reproduces neither A2HS nor eviction)* | Safari → Share → Add to Home Screen | Icon is the clock mark on indigo, label «وقتی», not a URL. Launches with no Safari chrome; splash uses `#fafafb` | ☐ |
+| P14 | **iOS safe areas** | Notched iPhone, portrait then landscape | Bottom nav clears the home indicator; header clears the status bar; in landscape content clears the notch on the **right** (RTL). Open a sheet: footer buttons sit above the home indicator | ☐ |
+| P15 | **iOS offline** | Airplane mode, relaunch from the home screen | Shell loads, offline bar shows | ☐ |
+| P16 | **iOS payment from installed PWA** ⚠️ | Book → pay → return, launched from the home screen | **Record what actually happens.** The redirect is expected to land in Safari rather than the PWA (separate storage jars), so `/payment/success` shows its generic-success state instead of the itemised one. No payment should be lost and no error should show. Write the observed behaviour into `clients/CLAUDE.md` | ☐ |
+| P17 | **iOS instructions accuracy** | Trigger the install sheet on the target iOS version | The three steps match what iOS actually renders, including the English "Add to Home Screen" / "Add" labels | ☐ |
+| P18 | **Android install** | Chrome on a real device, on `/` after ≥2 visits | Install bar appears per policy — and **never** on `/{username}` or `/payment/*`. Installing fires `appinstalled` and the bar never returns | ☐ |
+| P19 | **Android icon + theming** | Launch from the launcher | `display: standalone`; `theme_color` `#4f46e5` tints the status bar; maskable icon is not cropped (DevTools → Manifest → "Show only the minimum safe area for maskable icons") | ☐ |
+| P20 | **Dev-scope collision** | `VITE_PWA_DEV=1 yarn dev` in both apps; open `clients.localhost:5173` then `providers.localhost:5174`; then plain `localhost:5173` | Two independent registrations; reloading the first still serves the clients bundle. On plain `localhost` the dev guard unregisters rather than serving a stale sibling shell | ☐ |
+
 ## Cross-references (run separately, not duplicated here)
 
 - **Mobile & RTL on-device QA** — roadmap `docs/roadmap.md` → *Phase 8 results §5* (safe-area insets,
