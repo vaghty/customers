@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { HourRow, RowState } from '@/features/provider-profile/slotMath';
-import { selectionRowSpan } from '@/features/provider-profile/slotMath';
-import { formatDuration } from '@/lib/format';
-import { tehranTimeLabel } from '@/lib/time';
+import type { HourRow, RowState } from '@/domain/availability';
+import { selectionRowSpan } from '@/domain/availability';
+import { formatDuration } from '@/domain/money';
+import { tehranTimeLabel } from '@/domain/time';
 import { strings } from '@/lib/strings';
 
 interface Selection {
@@ -70,6 +70,66 @@ export function HourGrid({
   const activeSelection =
     selection && selection.date === date ? selection : null;
 
+  /**
+   * Row indices a keyboard can land on, in visual order.
+   *
+   * A busy day has thirty-odd slots and every free one used to be its own tab
+   * stop, so reaching the content below the calendar meant pressing Tab thirty
+   * times. This is the same roving-tabindex treatment the design system's
+   * `Tabs` already uses: the grid takes ONE tab stop, and arrows move within
+   * it.
+   */
+  const focusableIndices = rows
+    .filter(
+      (row) =>
+        row.state === 'free' ||
+        (activeSelection !== null &&
+          row.index >= activeSelection.rowIndex &&
+          row.index < activeSelection.rowIndex + span),
+    )
+    .map((row) => row.index);
+
+  // The selected row owns the tab stop when there is one; otherwise the first
+  // bookable row does. Falling back to the first keeps the grid reachable on a
+  // day where nothing is selected yet, which is every first visit.
+  const tabStopIndex =
+    activeSelection && focusableIndices.includes(activeSelection.rowIndex)
+      ? activeSelection.rowIndex
+      : focusableIndices[0];
+
+  function focusRow(index: number | undefined) {
+    if (index === undefined) return;
+    scrollRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${index}"]`)
+      ?.focus();
+  }
+
+  /**
+   * Arrow / Home / End within the grid.
+   *
+   * Up and Down rather than Left and Right, and therefore unaffected by RTL:
+   * this is a vertical timetable, and the reading direction has no opinion
+   * about which way is later in the day. Movement does not wrap — running past
+   * the end of a day should stop, not silently return the user to the morning.
+   */
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (focusableIndices.length === 0) return;
+    const active = document.activeElement as HTMLElement | null;
+    const current = Number(active?.dataset?.index ?? NaN);
+    const at = focusableIndices.indexOf(current);
+    if (at === -1) return;
+
+    let next: number | undefined;
+    if (event.key === 'ArrowDown') next = focusableIndices[at + 1];
+    else if (event.key === 'ArrowUp') next = focusableIndices[at - 1];
+    else if (event.key === 'Home') next = focusableIndices[0];
+    else if (event.key === 'End') next = focusableIndices[focusableIndices.length - 1];
+    else return;
+
+    event.preventDefault();
+    focusRow(next);
+  }
+
   // Provider is closed all day (no open intervals → buildDayRows returned []).
   // Show a short notice instead of an empty scroll box.
   if (rows.length === 0) {
@@ -86,6 +146,7 @@ export function HourGrid({
       <div
         ref={scrollRef}
         className="vg-hours-scroll max-h-[340px] scroll-smooth overflow-y-auto min-[960px]:max-h-[480px]"
+        onKeyDown={onKeyDown}
       >
         {rows.map((row) => {
           const inSpan =
@@ -98,7 +159,7 @@ export function HourGrid({
             inSpan && row.index === activeSelection?.rowIndex;
           const time = tehranTimeLabel(row.start);
           // Tehran-local full hour. NOT a UTC-minute check: Tehran :00 maps to
-          // UTC :30 (the +03:30 offset inverts parity) — see slotMath.ts.
+          // UTC :30 (the +03:30 offset inverts parity) — see domain/availability.ts.
           const isFullHour = row.index % 2 === 0;
 
           const rowClass = [
@@ -178,6 +239,9 @@ export function HourGrid({
               key={row.index}
               type="button"
               data-index={row.index}
+              // Roving: exactly one row is in the tab order, so Tab moves past
+              // the whole grid rather than through every slot in the day.
+              tabIndex={row.index === tabStopIndex ? 0 : -1}
               className={rowClass}
               onClick={() => onSelectRow(row.index)}
               aria-label={ariaLabel}

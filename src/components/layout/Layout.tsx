@@ -2,6 +2,7 @@ import { Suspense, lazy, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { Header } from '@/components/layout/Header';
 import { chromeForPath } from '@/components/layout/chrome';
+import { strings } from '@/lib/strings';
 
 // Neither renders on the provider page — the route with the tightest JS
 // budget — so keeping them out of the main chunk is free headroom there.
@@ -32,6 +33,15 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* First focusable thing in the document, so Tab from a cold load
+          offers it before the header's back / share / theme controls. It
+          targets the content wrapper below rather than a page's own <main>:
+          every route renders its own, and a skip link whose target only
+          exists on some pages is worse than none. */}
+      <a href="#main" className="vg-skip-link">
+        {strings.nav.skipToContent}
+      </a>
+
       {/* Rendered unconditionally and unkeyed: it must survive route changes
           so the glyph field keeps drifting instead of restarting on every
           navigation. */}
@@ -47,10 +57,16 @@ export function Layout({ children }: LayoutProps) {
 
       <Header variant={chrome.header} share={chrome.share} />
 
-      {/* Pad past the fixed bottom nav on mobile so nothing hides under it. */}
+      {/* Pad past the fixed bottom nav on mobile so nothing hides under it.
+          `tabIndex={-1}` is what makes the skip link actually move focus:
+          without it the browser scrolls to the target and leaves focus on
+          <body>, so the next Tab returns to the top of the header — the
+          exact trip the link exists to skip. */}
       <div
+        id="main"
+        tabIndex={-1}
         className={[
-          'flex flex-1 flex-col',
+          'flex flex-1 flex-col outline-none',
           chrome.bottomNav
             ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0'
             : '',

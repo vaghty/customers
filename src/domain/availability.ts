@@ -1,5 +1,32 @@
-import type { DayAvailabilityResponse, TimeInterval } from '@/api/types';
-import { tehranDayStart } from '@/lib/time';
+import { tehranDayStart } from '@/domain/time';
+
+/**
+ * A half-open window, as ISO instants.
+ *
+ * Declared here rather than imported from `api/` on purpose: `domain/` is the
+ * layer that must not know an HTTP client exists, so that its rules can be
+ * reasoned about and tested without one. The availability response happens to
+ * be shaped like this, and structural typing means it satisfies these
+ * parameters with no adapter — but the dependency runs from the caller
+ * inwards, never from the domain outwards.
+ */
+export interface TimeInterval {
+  start: string;
+  end: string;
+}
+
+/** The three interval lists a day's availability is described by. */
+export interface DayIntervals {
+  /** When the provider is open at all. */
+  open: TimeInterval[];
+  /** Taken — a held or confirmed reservation, or a blocked exception. */
+  busy: TimeInterval[];
+  /**
+   * Bookable right now. The server has already subtracted lead time, breaks
+   * and the past, so this is not simply `open` minus `busy`.
+   */
+  free: TimeInterval[];
+}
 
 /** How far into the future a client may book (Appendix A.6). */
 export const MAX_BOOKING_HORIZON_DAYS = 60;
@@ -91,7 +118,7 @@ function openEnvelope(
  * when the provider is closed all day.
  */
 export function buildDayRows(
-  availability: DayAvailabilityResponse,
+  availability: DayIntervals,
   date: string,
 ): HourRow[] {
   const dayStart = tehranDayStart(date);

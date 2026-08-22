@@ -1,7 +1,7 @@
 import { Sheet } from '@/components/Sheet';
-import { Button } from '@/components/Button';
-import { strings } from '@/lib/strings';
+import { pwaCopy } from '@/pwa/copy';
 import { type Platform } from '@/pwa/platform';
+import { Button } from '@/ui';
 
 /**
  * The per-OS "add to home screen" guide.
@@ -67,7 +67,7 @@ interface Section {
 }
 
 function sectionFor(platform: Platform): Section | null {
-  const s = strings.pwa;
+  const s = pwaCopy;
   switch (platform) {
     case 'ios-safari':
       return {
@@ -107,7 +107,7 @@ export function InstallGuide({
   standalone,
   onNativeInstall,
 }: InstallGuideProps) {
-  const s = strings.pwa;
+  const s = pwaCopy;
   const section = standalone ? null : sectionFor(platform);
 
   return (

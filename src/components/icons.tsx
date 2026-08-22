@@ -236,6 +236,12 @@ export function MoonIcon(props: IconProps) {
   );
 }
 
+/**
+ * Currently unused. Kept deliberately: the ratings placeholder it belonged to
+ * was removed from ProviderHero because the API has no reviews yet, and this
+ * is the glyph that comes back with them (roadmap W6-2). Tree-shaken out of
+ * every bundle until something imports it, so it costs nothing to keep.
+ */
 export function StarIcon(props: IconProps) {
   return (
     <Icon {...props}>

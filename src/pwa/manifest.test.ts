@@ -23,10 +23,10 @@ describe('web app manifest', () => {
   it('carries the clients palette, not the providers one', () => {
     // Accent, so Android's status bar tint is readable — deliberately not the
     // near-white page background used by <meta name="theme-color">.
-    expect(manifest.theme_color).toBe('#4f46e5');
+    expect(manifest.theme_color).toBe('#005385');
     // Splash fill, which does track the page background so the handover to the
     // loaded app has no flash.
-    expect(manifest.background_color).toBe('#fafafb');
+    expect(manifest.background_color).toBe('#f6f8fc');
     expect(manifest.short_name).toBe('وقتی');
   });
 

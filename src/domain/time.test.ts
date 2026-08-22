@@ -5,7 +5,7 @@ import {
   tehranDateOf,
   tehranDayStart,
   tehranTimeLabel,
-} from '@/lib/time';
+} from '@/domain/time';
 
 describe('tehranDateOf', () => {
   it('reads the Tehran calendar date, not the UTC one, across the midnight boundary', () => {

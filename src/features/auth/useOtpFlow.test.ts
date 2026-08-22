@@ -6,6 +6,7 @@ import { ApiError } from '@/api/errors';
 import type { VerifyOtpResponse } from '@/api/types';
 import { useOtpFlow } from '@/features/auth/useOtpFlow';
 import { strings } from '@/lib/strings';
+import { authCopy } from '@/features/auth/copy';
 
 vi.mock('@/api/auth', () => ({
   requestOtp: vi.fn(),
@@ -73,7 +74,7 @@ describe('useOtpFlow', () => {
     });
 
     expect(requestOtpMock).not.toHaveBeenCalled();
-    expect(result.current.error).toBe(strings.auth.phoneInvalid);
+    expect(result.current.error).toBe(authCopy.phoneInvalid);
     expect(result.current.step).toBe('phone');
   });
 

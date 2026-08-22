@@ -1,6 +1,10 @@
-import { Button } from '@/components/Button';
-import { Sheet } from '@/components/Sheet';
-import { Spinner } from '@/components/Spinner';
+import {
+  Sheet,
+  SheetActions,
+  SheetBody,
+  SheetError,
+} from '@/components/Sheet';
+import { Button } from '@/ui';
 
 interface ConfirmActionSheetProps {
   open: boolean;
@@ -34,29 +38,21 @@ export function ConfirmActionSheet({
 }: ConfirmActionSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <div className="flex flex-col gap-3">
+      <SheetBody>
         <p className="text-[0.9rem] text-text">{body}</p>
-        {errorMessage && (
-          <p role="alert" className="text-[0.82rem] text-reserved">
-            {errorMessage}
-          </p>
-        )}
-        <div className="mt-2 flex gap-3">
-          <Button
-            variant="primary"
-            block
-            disabled={busy}
-            onClick={onConfirm}
-            className="flex items-center justify-center gap-2"
-          >
-            {busy && <Spinner size={1} />}
+        <SheetError>{errorMessage}</SheetError>
+        <SheetActions>
+          {/* `busy`, not `disabled` + a hand-rolled Spinner: Button already
+              renders its own indicator for `busy` and keeps focus where it
+              was, which a disabled submit does not. */}
+          <Button variant="primary" block busy={busy} onClick={onConfirm}>
             {busy ? confirmingLabel : confirmLabel}
           </Button>
-          <Button variant="ghost" block disabled={busy} onClick={onClose}>
+          <Button variant="secondary" block disabled={busy} onClick={onClose}>
             {backLabel}
           </Button>
-        </div>
-      </div>
+        </SheetActions>
+      </SheetBody>
     </Sheet>
   );
 }

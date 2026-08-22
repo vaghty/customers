@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { Button } from '@/components/Button';
-import { Sheet } from '@/components/Sheet';
-import { Spinner } from '@/components/Spinner';
-import { strings } from '@/lib/strings';
+import {
+  Sheet,
+  SheetActions,
+  SheetBody,
+  SheetError,
+} from '@/components/Sheet';
+import { accountCopy } from '@/features/account/copy';
+import { Button } from '@/ui';
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 1000;
@@ -34,11 +38,11 @@ export function DisputeSheet({
   function handleSubmit() {
     const trimmed = reason.trim();
     if (trimmed.length < MIN_LENGTH) {
-      setValidationError(strings.account.disputeTooShort);
+      setValidationError(accountCopy.disputeTooShort);
       return;
     }
     if (trimmed.length > MAX_LENGTH) {
-      setValidationError(strings.account.disputeTooLong);
+      setValidationError(accountCopy.disputeTooLong);
       return;
     }
     setValidationError(null);
@@ -49,44 +53,38 @@ export function DisputeSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={strings.account.disputeSheetTitle}
+      title={accountCopy.disputeSheetTitle}
     >
-      <div className="flex flex-col gap-3">
+      <SheetBody>
         <p className="text-[0.9rem] text-text">
-          {strings.account.disputeSheetBody}
+          {accountCopy.disputeSheetBody}
         </p>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder={strings.account.disputePlaceholder}
+          placeholder={accountCopy.disputePlaceholder}
           disabled={submitting}
           maxLength={MAX_LENGTH}
           rows={4}
           className="vg-input min-h-[7rem] resize-none"
         />
-        {(validationError || errorMessage) && (
-          <p role="alert" className="text-[0.82rem] text-reserved">
-            {validationError ?? errorMessage}
-          </p>
-        )}
-        <div className="mt-2 flex gap-3">
+        <SheetError>{validationError ?? errorMessage}</SheetError>
+        <SheetActions>
+          <Button variant="primary" block busy={submitting} onClick={handleSubmit}>
+            {submitting
+              ? accountCopy.disputeSubmitting
+              : accountCopy.disputeSubmit}
+          </Button>
           <Button
-            variant="primary"
+            variant="secondary"
             block
             disabled={submitting}
-            onClick={handleSubmit}
-            className="flex items-center justify-center gap-2"
+            onClick={onClose}
           >
-            {submitting && <Spinner size={1} />}
-            {submitting
-              ? strings.account.disputeSubmitting
-              : strings.account.disputeSubmit}
+            {accountCopy.disputeBack}
           </Button>
-          <Button variant="ghost" block disabled={submitting} onClick={onClose}>
-            {strings.account.disputeBack}
-          </Button>
-        </div>
-      </div>
+        </SheetActions>
+      </SheetBody>
     </Sheet>
   );
 }

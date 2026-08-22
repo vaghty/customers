@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { getAvailability } from '@/api/public';
+import { mutate, useResource } from '@/application/resource';
 import { ApiError } from '@/api/errors';
 import type { DayAvailabilityResponse } from '@/api/types';
 import { strings } from '@/lib/strings';
@@ -8,68 +9,54 @@ import { useConnectivity } from '@/lib/useConnectivity';
 
 const POLL_INTERVAL_MS = 20_000;
 
-interface UseAvailabilityState {
+interface UseAvailabilityResult {
   data: DayAvailabilityResponse | null;
   error: ApiError | null;
   loading: boolean;
-}
-
-interface UseAvailabilityResult extends UseAvailabilityState {
   refetch: () => void;
 }
 
+/**
+ * A day's bookable slots, polled (D4-T14).
+ *
+ * ── WHAT CHANGED ──────────────────────────────────────────────────────────
+ *
+ * This was the last hand-rolled fetch loop in the app — ~60 lines of
+ * `useState` plus an `AbortController`, an abort-aware catch, a tick counter
+ * for refetch, and a ref comparing the previous key to decide whether to show
+ * a skeleton. `useResource` does all five, and the last one better: it keeps
+ * the previous key's data visible while a new key loads instead of blanking
+ * it, which is the behaviour the old ref was approximating.
+ *
+ * ── THE ONE RULE THAT SURVIVES THE REWRITE UNCHANGED ──────────────────────
+ *
+ * `staleMs: 0`. Availability is never served from cache without revalidating,
+ * and the 20-second poll stays. A stale "free" slot means a client pays for an
+ * appointment somebody else already holds, walks in, and is turned away. Every
+ * other resource in this app can tolerate a second of staleness; this one
+ * cannot tolerate any, and `useResource` was given a zero-stale mode
+ * specifically so this hook could move onto it without giving that up.
+ *
+ * The error type stays `ApiError` rather than becoming `unknown`, because
+ * callers branch on `error.code` to distinguish a closed day from a network
+ * failure.
+ */
 export function useAvailability(
   username: string,
   date: string,
 ): UseAvailabilityResult {
-  const [state, setState] = useState<UseAvailabilityState>({
-    data: null,
-    error: null,
-    loading: true,
-  });
-  const [tick, setTick] = useState(0);
-  const keyRef = useRef('');
+  // Shaped like the request, so two components showing the same day share one
+  // in-flight fetch rather than each firing their own.
+  const key = `public/providers/${username}/availability?date=${date}`;
 
-  useEffect(() => {
-    const key = `${username}:${date}`;
-    const isNewKey = keyRef.current !== key;
-    keyRef.current = key;
-    const controller = new AbortController();
+  const { data, error, isLoading } = useResource<DayAvailabilityResponse>(
+    key,
+    () => getAvailability(username, date),
+    { staleMs: 0 },
+  );
 
-    // Keep stale rows visible during a background poll/refetch; only the
-    // first fetch of a new (username, date) key shows a skeleton.
-    setState((prev) => ({
-      data: isNewKey ? null : prev.data,
-      error: null,
-      loading: isNewKey,
-    }));
+  const refetch = useCallback(() => mutate(key), [key]);
 
-    getAvailability(username, date, { signal: controller.signal })
-      .then((data) => setState({ data, error: null, loading: false }))
-      .catch((err: unknown) => {
-        // rawRequest's fetch catch is bare, so an intentional abort() surfaces
-        // as ApiError('UNKNOWN') too — check the signal first or a day change
-        // would flash a spurious "connection failed" error.
-        if (controller.signal.aborted) return;
-        const apiError =
-          err instanceof ApiError
-            ? err
-            : new ApiError({
-                code: 'UNKNOWN',
-                status: 0,
-                message: strings.errors.UNKNOWN,
-              });
-        setState((prev) => ({
-          data: prev.data,
-          error: apiError,
-          loading: false,
-        }));
-      });
-
-    return () => controller.abort();
-  }, [username, date, tick]);
-
-  const refetch = useCallback(() => setTick((t) => t + 1), []);
   // Paused while the API is unreachable: a phone out of coverage would
   // otherwise fire a doomed request every 20 seconds. The hook fires an
   // immediate catch-up call the moment connectivity returns, so the timetable
@@ -79,5 +66,22 @@ export function useAvailability(
     enabled: connectivity === 'online',
   });
 
-  return { ...state, refetch };
+  return {
+    data: data ?? null,
+    // Normalised at the boundary so callers keep branching on `error.code`.
+    // A non-ApiError reaching here means something below the api layer threw,
+    // which is indistinguishable from a transport failure to this screen.
+    error:
+      error === null || error === undefined
+        ? null
+        : error instanceof ApiError
+          ? error
+          : new ApiError({
+              code: 'UNKNOWN',
+              status: 0,
+              message: strings.errors.UNKNOWN,
+            }),
+    loading: isLoading,
+    refetch,
+  };
 }

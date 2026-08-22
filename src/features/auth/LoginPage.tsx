@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'wouter';
-import { Card, CardTitle } from '@/components/Card';
 import { Spinner } from '@/components/Spinner';
 import { useSession } from '@/auth/session';
 import { strings } from '@/lib/strings';
+import { authCopy } from '@/features/auth/copy';
 import { CodeStep } from '@/features/auth/CodeStep';
 import { PhoneStep } from '@/features/auth/PhoneStep';
 import { useOtpFlow } from '@/features/auth/useOtpFlow';
+import { Card, CardTitle } from '@/ui';
+import { pageTitle, useHead } from '@/lib/useHead';
 
 function resolveNextPath(next: string | null): string {
   if (
@@ -21,6 +23,8 @@ function resolveNextPath(next: string | null): string {
 }
 
 export default function LoginPage() {
+  useHead({ title: pageTitle(strings.head.login) });
+
   const { status, login } = useSession();
   const [, navigate] = useLocation();
   const [searchParams] = useSearchParams();
@@ -50,7 +54,7 @@ export default function LoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center p-[clamp(1rem,4vw,2.5rem)]">
       <Card className="w-full max-w-[380px]">
-        <CardTitle>{strings.auth.loginTitle}</CardTitle>
+        <CardTitle>{authCopy.loginTitle}</CardTitle>
         {otp.step === 'phone' ? (
           <PhoneStep
             onSubmit={otp.submitPhone}

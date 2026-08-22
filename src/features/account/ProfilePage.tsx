@@ -1,35 +1,31 @@
 import { useEffect } from 'react';
 import { useLocation, useSearchParams } from 'wouter';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { Spinner } from '@/components/Spinner';
 import { useSession } from '@/auth/session';
-import { formatPhone } from '@/lib/format';
+import { formatPhone } from '@/domain/money';
 import { strings } from '@/lib/strings';
+import { pageTitle, useHead } from '@/lib/useHead';
+import { accountCopy } from '@/features/account/copy';
 import { NameEditor } from '@/features/account/NameEditor';
 import { ReservationList } from '@/features/account/ReservationList';
+import { WalletPanel } from '@/features/account/WalletPanel';
+import { Button, Card, Tabs } from '@/ui';
 
-type Tab = 'account' | 'reservations';
+type Tab = 'account' | 'reservations' | 'wallet';
 
-interface TabButtonProps {
-  active: boolean;
-  onClick: () => void;
-  children: string;
+const TABS = [
+  { value: 'account', label: accountCopy.tabAccount },
+  { value: 'reservations', label: accountCopy.tabReservations },
+  { value: 'wallet', label: strings.money.walletTitle },
+] as const satisfies readonly { value: Tab; label: string }[];
+
+/** The URL is the source of truth for the tab, so the bottom nav can deep-link. */
+function tabFromParam(value: string | null): Tab {
+  return value === 'reservations' || value === 'wallet' ? value : 'account';
 }
 
-/** Segmented control: one recessed track, the active tab lifted and lit. */
-function TabButton({ active, onClick, children }: TabButtonProps) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className="vg-segment-item"
-    >
-      {children}
-    </button>
-  );
+function pathForTab(tab: Tab): string {
+  return tab === 'account' ? '/profile' : `/profile?tab=${tab}`;
 }
 
 export default function ProfilePage() {
@@ -37,18 +33,25 @@ export default function ProfilePage() {
   const [, navigate] = useLocation();
   const [searchParams] = useSearchParams();
 
-  // The URL is the source of truth for the active tab, so the bottom nav can
-  // deep-link straight to "my bookings" and highlight the matching tab.
-  // `replace` keeps tab toggling out of the back-button history.
-  const tab: Tab =
-    searchParams.get('tab') === 'reservations' ? 'reservations' : 'account';
+  // `replace` keeps tab toggling out of the back-button history — otherwise
+  // Back from the wallet lands on the bookings tab rather than leaving the
+  // profile, which is never what the gesture meant.
+  const tab = tabFromParam(searchParams.get('tab'));
+
+  // The title tracks the tab, because the tab is in the URL: a bookmark or a
+  // back-button entry for «رزروهای من» that is titled «حساب کاربری» is
+  // describing a different page than the one it opens.
+  useHead({
+    title: pageTitle(
+      tab === 'reservations'
+        ? strings.head.reservations
+        : tab === 'wallet'
+          ? strings.head.wallet
+          : strings.head.profile,
+    ),
+  });
   const selectTab = (next: Tab) =>
-    navigate(
-      next === 'reservations' ? '/profile?tab=reservations' : '/profile',
-      {
-        replace: true,
-      },
-    );
+    navigate(pathForTab(next), { replace: true });
 
   useEffect(() => {
     if (session.status === 'anonymous') {
@@ -73,20 +76,13 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto max-w-[560px] p-[clamp(1rem,4vw,2.5rem)]">
-      <div role="tablist" className="vg-segment mb-5">
-        <TabButton
-          active={tab === 'account'}
-          onClick={() => selectTab('account')}
-        >
-          {strings.account.tabAccount}
-        </TabButton>
-        <TabButton
-          active={tab === 'reservations'}
-          onClick={() => selectTab('reservations')}
-        >
-          {strings.account.tabReservations}
-        </TabButton>
-      </div>
+      <Tabs
+        items={TABS}
+        value={tab}
+        onChange={selectTab}
+        label={accountCopy.tabsLabel}
+        className="mb-5"
+      />
 
       {tab === 'account' ? (
         <Card className="flex flex-col gap-4">
@@ -94,22 +90,24 @@ export default function ProfilePage() {
 
           <div className="border-t border-hair pt-4">
             <p className="text-[0.85rem] text-text-soft">
-              {strings.account.phoneLabel}
+              {accountCopy.phoneLabel}
             </p>
             <p className="mt-1 text-[0.95rem] font-bold text-text tabular-nums">
               {formatPhone(client.phone)}
             </p>
             <p className="mt-1 text-[0.78rem] text-text-faint">
-              {strings.account.phoneImmutableHint}
+              {accountCopy.phoneImmutableHint}
             </p>
           </div>
 
-          <Button variant="ghost" block onClick={() => void handleLogout()}>
-            {strings.account.logout}
+          <Button variant="secondary" block onClick={() => void handleLogout()}>
+            {accountCopy.logout}
           </Button>
         </Card>
-      ) : (
+      ) : tab === 'reservations' ? (
         <ReservationList />
+      ) : (
+        <WalletPanel />
       )}
     </main>
   );

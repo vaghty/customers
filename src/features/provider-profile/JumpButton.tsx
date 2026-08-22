@@ -1,7 +1,7 @@
-import { Button } from '@/components/Button';
 import { Spinner } from '@/components/Spinner';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@/domain/money';
 import { strings } from '@/lib/strings';
+import { Button } from '@/ui';
 
 interface JumpButtonProps {
   totalDurationMin: number;

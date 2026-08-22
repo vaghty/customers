@@ -4,6 +4,7 @@ import '@/styles/theme.css';
 import { App } from '@/app/App';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SessionProvider } from '@/auth/session';
+import { retireSplash } from '@/app/retireSplash';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -19,6 +20,16 @@ createRoot(rootElement).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+
+// Called here rather than from an effect inside the tree, so that retiring the
+// overlay is not coupled to any one component surviving a refactor.
+//
+// createRoot().render() schedules rather than commits, so the app is not yet on
+// screen at this line. That is fine and is why every path in retireSplash ends
+// in either requestAnimationFrame or a timeout: React's initial render is
+// flushed in a microtask, which runs before the next frame, so by the time the
+// overlay is actually removed the app has painted underneath it.
+retireSplash();
 
 // Deferred to idle, and behind a dynamic import, so neither the registration
 // nor the module itself competes with the first render. Nothing in the app

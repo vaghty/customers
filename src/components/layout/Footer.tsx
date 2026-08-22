@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { CalendarIcon } from '@/components/icons';
 import { TrustSeal } from '@/components/TrustSeal';
 import { strings } from '@/lib/strings';
+import { pwaCopy } from '@/pwa/copy';
 // Function-only import: the guide itself lives in the PWA chunk, so linking to
 // it from here costs a few bytes rather than pulling the sheet into the footer.
 import { openInstallGuide } from '@/pwa/guideBus';
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
   { href: '/', label: strings.nav.home },
   { href: '/profile?tab=reservations', label: strings.nav.bookings },
   { href: '/profile', label: strings.nav.account },
+  { href: '/settings', label: strings.nav.settings },
 ];
 
 /**
@@ -49,7 +51,7 @@ export function Footer() {
             className="flex flex-col gap-2"
             aria-label={strings.footer.navTitle}
           >
-            <h2 className="vg-card-title mb-0">{strings.footer.navTitle}</h2>
+            <h2 className="vg-card__eyebrow">{strings.footer.navTitle}</h2>
             {NAV_ITEMS.map((item) => (
               <Link key={item.href} href={item.href} className={NAV_LINK}>
                 {item.label}
@@ -57,17 +59,22 @@ export function Footer() {
             ))}
           </nav>
 
-          {/* Legal — placeholders until the pages exist. The trust seal lives
-              here because it is the same kind of claim: who stands behind the
-              site. Unlike the placeholders, it is a real destination. */}
+          {/* Legal. These were rendered as dead grey <span>s for as long as
+              the routes did not exist — deliberately unstyled as links so
+              nothing advertised a destination that would 404. The routes exist
+              now, so they are links. The trust seal lives here because it is
+              the same kind of claim: who stands behind the site. */}
           <div className="flex flex-col gap-2">
-            <h2 className="vg-card-title mb-0">{strings.footer.legalTitle}</h2>
-            <span className="text-[0.8rem] text-text-faint">
+            <h2 className="vg-card__eyebrow">{strings.footer.legalTitle}</h2>
+            <Link href="/privacy" className={NAV_LINK}>
               {strings.footer.privacy}
-            </span>
-            <span className="text-[0.8rem] text-text-faint">
+            </Link>
+            <Link href="/terms" className={NAV_LINK}>
               {strings.footer.terms}
-            </span>
+            </Link>
+            <Link href="/help" className={NAV_LINK}>
+              {strings.footer.help}
+            </Link>
             {/* The permanent way back to the install guide. Without it, anyone
                 who dismissed the banner — or who is in an in-app browser and
                 never saw one — has no route to the instructions at all. */}
@@ -76,7 +83,7 @@ export function Footer() {
               onClick={openInstallGuide}
               className="text-start text-[0.8rem] text-text-soft underline underline-offset-2 hover:text-text"
             >
-              {strings.pwa.guideOpen}
+              {pwaCopy.guideOpen}
             </button>
             <TrustSeal />
           </div>

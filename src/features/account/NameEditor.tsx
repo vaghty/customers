@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Button } from '@/components/Button';
 import { Spinner } from '@/components/Spinner';
 import { updateMe } from '@/api/clients';
 import { ApiError } from '@/api/errors';
 import type { ClientResponse } from '@/api/types';
-import { errorMessage, strings } from '@/lib/strings';
+import { errorMessage } from '@/lib/strings';
+import { accountCopy } from '@/features/account/copy';
+import { Button } from '@/ui';
 
 interface NameEditorProps {
   client: ClientResponse;
@@ -38,7 +39,7 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
   async function handleSave() {
     const trimmed = value.trim();
     if (!trimmed) {
-      setError(strings.account.nameRequired);
+      setError(accountCopy.nameRequired);
       return;
     }
     const previous = client;
@@ -60,7 +61,7 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
   return (
     <div>
       <p className="text-[0.85rem] text-text-soft">
-        {strings.account.nameLabel}
+        {accountCopy.nameLabel}
       </p>
       {editing ? (
         <div className="mt-1.5 flex flex-col gap-2">
@@ -70,7 +71,7 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
             onChange={(e) => setValue(e.target.value)}
             disabled={saving}
             maxLength={120}
-            placeholder={strings.account.namePlaceholder}
+            placeholder={accountCopy.namePlaceholder}
             autoFocus
             className="vg-input"
           />
@@ -87,24 +88,24 @@ export function NameEditor({ client, onUpdated }: NameEditorProps) {
               className="flex items-center gap-2"
             >
               {saving && <Spinner size={1} />}
-              {saving ? strings.account.nameSaving : strings.account.nameSave}
+              {saving ? accountCopy.nameSaving : accountCopy.nameSave}
             </Button>
-            <Button variant="ghost" disabled={saving} onClick={cancelEdit}>
-              {strings.account.nameCancelEdit}
+            <Button variant="secondary" disabled={saving} onClick={cancelEdit}>
+              {accountCopy.nameCancelEdit}
             </Button>
           </div>
         </div>
       ) : (
         <div className="mt-1.5 flex items-center justify-between gap-3">
           <p className="text-[0.98rem] font-bold text-text">
-            {client.name || strings.account.nameEmptyHint}
+            {client.name || accountCopy.nameEmptyHint}
           </p>
           <button
             type="button"
             onClick={startEdit}
             className="text-[0.82rem] text-accent-hover underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-hover"
           >
-            {strings.account.nameEdit}
+            {accountCopy.nameEdit}
           </button>
         </div>
       )}

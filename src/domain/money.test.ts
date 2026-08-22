@@ -6,7 +6,7 @@ import {
   formatPhone,
   formatToman,
   toLatinDigits,
-} from '@/lib/format';
+} from '@/domain/money';
 
 describe('formatToman', () => {
   it('divides Rial by 10 and appends the toman label', () => {

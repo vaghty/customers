@@ -1,6 +1,6 @@
 import { Sheet } from '@/components/Sheet';
 import { useSession } from '@/auth/session';
-import { strings } from '@/lib/strings';
+import { authCopy } from '@/features/auth/copy';
 import { CodeStep } from '@/features/auth/CodeStep';
 import { PhoneStep } from '@/features/auth/PhoneStep';
 import { useOtpFlow } from '@/features/auth/useOtpFlow';
@@ -23,7 +23,7 @@ export function OtpSheet({ open, onClose, onSuccess }: OtpSheetProps) {
   });
 
   return (
-    <Sheet open={open} onClose={onClose} title={strings.auth.loginTitle}>
+    <Sheet open={open} onClose={onClose} title={authCopy.loginTitle}>
       {otp.step === 'phone' ? (
         <PhoneStep
           onSubmit={otp.submitPhone}

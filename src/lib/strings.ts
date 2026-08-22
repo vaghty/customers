@@ -1,4 +1,4 @@
-import type { ProviderCategory, ReservationStatus } from '@/api/types';
+import type { ProviderCategory } from '@/api/types';
 
 export const strings = {
   brand: {
@@ -17,6 +17,8 @@ export const strings = {
     primaryNavLabel: 'ناوبری اصلی',
     themeToDark: 'حالت تاریک',
     themeToLight: 'حالت روشن',
+    skipToContent: 'رفتن به محتوای اصلی',
+    settings: 'تنظیمات',
   },
   footer: {
     tagline: 'رزرو آنلاین نوبت — بدون تماس و بدون انتظار.',
@@ -24,7 +26,22 @@ export const strings = {
     legalTitle: 'قوانین',
     privacy: 'حریم خصوصی',
     terms: 'قوانین و مقررات',
+    help: 'راهنما',
     rights: '© وقتی — همهٔ حقوق محفوظ است.',
+  },
+  head: {
+    login: 'ورود',
+    profile: 'حساب کاربری',
+    reservations: 'رزروهای من',
+    wallet: 'اعتبار من',
+    paymentCallback: 'در حال تأیید پرداخت',
+    paymentSuccess: 'رزرو قطعی شد',
+    paymentFailure: 'پرداخت ناموفق',
+    notFound: 'صفحه پیدا نشد',
+    /** `{name}` is the provider's display name. */
+    provider: (name: string) => `${name} — رزرو نوبت`,
+    providerDescription: (name: string, category: string) =>
+      `رزرو آنلاین نوبت ${category} از ${name} — تقویم زنده، پرداخت آنلاین، بدون تماس تلفنی.`,
   },
   common: {
     retry: 'تلاش دوباره',
@@ -35,20 +52,6 @@ export const strings = {
     appErrorDescription:
       'برنامه با خطای غیرمنتظره‌ای روبه‌رو شد. صفحه را دوباره بارگذاری کنید.',
     reload: 'بارگذاری دوباره',
-  },
-  auth: {
-    loginTitle: 'ورود به حساب',
-    phoneLabel: 'شماره موبایل',
-    phonePlaceholder: '۰۹۱۲۳۴۵۶۷۸۹',
-    phoneInvalid: 'شماره موبایل را درست وارد کنید.',
-    requestCode: 'دریافت کد',
-    codeLabel: 'کد تأیید',
-    codeHint: (phone: string) => `کد ارسال‌شده به ${phone} را وارد کنید.`,
-    verifyCode: 'تأیید کد',
-    resend: 'ارسال دوباره کد',
-    resendCountdown: (seconds: string) =>
-      `ارسال دوباره تا ${seconds} ثانیه دیگر`,
-    editPhone: 'ویرایش شماره',
   },
   payments: {
     disabledBanner:
@@ -86,6 +89,29 @@ export const strings = {
       'ارتباط با اینترنت برقرار نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.',
     UNKNOWN: 'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.',
   },
+  reviews: {
+    sectionTitle: 'نظر مشتری‌ها',
+    countLabel: (n: string) => `${n} نظر`,
+    /** Shown in the hero beside the rating, e.g. «۴٫۷ از ۵». */
+    outOfFive: (avg: string) => `${avg} از ۵`,
+    none: 'هنوز نظری ثبت نشده',
+    noneHint: 'اولین کسی باش که بعد از نوبتش نظر می‌دهد.',
+    loadMore: 'نظرهای بیشتر',
+    anonymous: 'مشتری وقتی',
+    ratingAria: (n: string) => `امتیاز ${n} از ۵`,
+
+    // ── Leaving one ────────────────────────────────────────────────────────
+    promptTitle: 'نوبتت چطور بود؟',
+    promptBody: 'نظرت به بقیه کمک می‌کند و برای ارائه‌دهنده هم ارزشمند است.',
+    rateLabel: 'امتیاز',
+    commentLabel: 'توضیح (اختیاری)',
+    commentPlaceholder: 'چیزی که دوست داشتی یا انتظار داشتی بهتر باشد…',
+    submit: 'ثبت نظر',
+    submitting: 'در حال ثبت…',
+    submitted: 'نظرت ثبت شد. ممنون!',
+    yourReview: 'نظر تو',
+    starLabel: (n: string) => `${n} ستاره`,
+  },
   provider: {
     categoryLabel: {
       barber: 'آرایشگر مردانه',
@@ -100,7 +126,6 @@ export const strings = {
     galleryTitle: 'نمونه‌کارها',
     galleryCount: (count: string) => `${count} تصویر`,
     galleryOpen: (index: string) => `بازکردن نمونه‌کار ${index}`,
-    ratingsSoon: 'امتیازها و نظرها به‌زودی',
     lightboxLabel: 'نمایش نمونه‌کارها',
     lightboxClose: 'بستن',
     lightboxPrev: 'تصویر قبلی',
@@ -154,193 +179,85 @@ export const strings = {
     cancelButton: 'انصراف',
     cancellingButton: 'در حال لغو…',
   },
-  payment: {
-    successTitle: 'رزرو قطعی شد',
-    genericSuccessTitle: 'پرداخت با موفقیت انجام شد',
-    genericSuccessDescription:
-      'برای مشاهده جزئیات رزرو خود وارد حساب کاربری شوید.',
-    verifyingTitle: 'در حال تأیید پرداخت…',
-    verifyingDescription: 'این کار معمولاً چند ثانیه طول می‌کشد.',
-    verifyingTimeoutDescription:
-      'تأیید پرداخت بیشتر از حد معمول طول کشید. نتیجه را از «رزروهای من» بررسی کنید.',
-    providerPhoneLabel: 'برای هماهنگی با این شماره تماس بگیرید',
-    viewReservationsCta: 'مشاهده رزروها',
-    failureTitle: 'پرداخت انجام نشد',
-    failureDescription: 'مبلغی از حساب شما کسر نشده است.',
-    backToProviderCta: 'بازگشت به صفحه رزرو',
-  },
-  account: {
-    tabAccount: 'حساب',
-    tabReservations: 'رزروها',
 
-    nameLabel: 'نام',
-    namePlaceholder: 'نام خود را وارد کنید',
-    nameEmptyHint: 'نامی ثبت نشده',
-    nameEdit: 'ویرایش',
-    nameSave: 'ذخیره',
-    nameSaving: 'در حال ذخیره…',
-    nameCancelEdit: 'انصراف',
-    nameRequired: 'نام نمی‌تواند خالی باشد.',
+  /**
+   * The money vocabulary, in one place.
+   *
+   * Two words here are the product and must never be paraphrased at a call
+   * site: «ودیعه» is the deposit held in escrow and returned or forfeited by
+   * the cancellation tier, and «ضمانت نوبت» is the platform's guarantee fee,
+   * which is charged on the SERVICE price and is not part of the deposit. A
+   * screen that folds the second into the first is describing a different
+   * product from the one the ledger implements.
+   */
+  money: {
+    // ── Paying from credit ────────────────────────────────────────────────
+    walletPayTitle: 'پرداخت با اعتبار',
+    walletPayAvailable: (amount: string) => `اعتبار شما: ${amount}`,
+    walletPayUse: 'این نوبت را با اعتبارم پرداخت کن',
+    walletPayCovered: 'کل مبلغ از اعتبار شما کسر می‌شود — بدون رفتن به درگاه.',
+    walletPayShort: (amount: string) =>
+      `اعتبار شما برای این نوبت کافی نیست (${amount} لازم است). این بار از درگاه پرداخت می‌کنی.`,
+    walletPayLine: 'پرداخت‌شده از اعتبار',
+    servicePrice: 'مبلغ خدمت',
+    deposit: 'ودیعه',
+    depositWithRate: (rate: string) => `ودیعه (${rate})`,
+    guaranteeFee: 'ضمانت نوبت',
+    guaranteeFeeWithRate: (rate: string) => `ضمانت نوبت (${rate})`,
+    payableNow: 'پرداخت شما اکنون',
+    remainder: 'باقی‌مانده هنگام مراجعه',
+    remainderNote: (amount: string) =>
+      `${amount} هنگام مراجعه، مستقیماً به ارائه‌دهنده پرداخت می‌شود.`,
+    fullyPrepaidNote: 'کل مبلغ خدمت را اکنون پرداخت می‌کنید؛ چیزی باقی نمی‌ماند.',
+    free: 'رایگان',
 
-    phoneLabel: 'شماره موبایل',
-    phoneImmutableHint: 'قابل تغییر نیست',
+    /* The deposit chooser. The incentive is credibility, not a discount — and
+       saying so plainly is the whole reason anyone would pay above the floor. */
+    depositChooserTitle: 'چقدر اکنون پرداخت می‌کنید؟',
+    depositChooserHint:
+      'حداقل مبلغ را ارائه‌دهنده تعیین می‌کند. پرداخت بیشتر، اعتبار شما را در وقتی بالا می‌برد و در رزروهای بعدی حداقل کمتری از شما خواسته می‌شود.',
+    depositMin: 'حداقل',
+    depositFull: 'کل مبلغ',
+    depositClampedNote: 'مبلغ به نزدیک‌ترین مقدار مجاز تنظیم شد.',
+    depositFloorByProvider: (rate: string) =>
+      `این ارائه‌دهنده حداقل ${rate} از مبلغ خدمت را به‌عنوان ودیعه می‌خواهد.`,
+    depositFloorByPlatform: (rate: string) =>
+      `حداقل ودیعه در وقتی ${rate} از مبلغ خدمت است.`,
+    quoteFailed: 'محاسبه‌ی مبلغ ممکن نشد. دوباره تلاش کنید.',
 
-    logout: 'خروج از حساب',
+    /* Cancellation, priced. Never a bare "are you sure?" — the tier decides
+       what it costs, and the client is entitled to see that before deciding. */
+    cancelTierFree: 'لغو رایگان',
+    cancelTierPartial: 'لغو با جریمه‌ی جزئی',
+    cancelTierFull: 'لغو با جریمه‌ی کامل',
+    cancelPenalty: 'کسر از ودیعه',
+    cancelRefund: 'بازگشت به کیف پول شما',
+    cancelGuaranteeRefund: 'بازگشت ضمانت نوبت',
+    cancelFreeUntil: (hours: string) =>
+      `تا ${hours} ساعت دیگر لغو رایگان است.`,
+    cancelTierChangesIn: (hours: string) =>
+      `تا ${hours} ساعت دیگر با این شرایط می‌توانید لغو کنید؛ پس از آن جریمه بیشتر می‌شود.`,
+    cancelNoRefundNote: 'مبلغی به شما بازگردانده نمی‌شود.',
+    cancelPreviewFailed: 'محاسبه‌ی شرایط لغو ممکن نشد.',
 
-    reservationStatusLabel: {
-      held: 'در انتظار پرداخت',
-      confirmed: 'قطعی',
-      completed: 'انجام شده',
-      cancelled_client: 'لغو توسط شما',
-      cancelled_provider: 'لغو توسط ارائه‌دهنده',
-      no_show_client: 'عدم مراجعه',
-      no_show_provider: 'عدم حضور ارائه‌دهنده',
-    } satisfies Record<ReservationStatus, string>,
-
-    reservationsLoadingLabel: 'در حال بارگذاری رزروها…',
-    emptyTitle: 'هنوز رزروی ثبت نکرده‌اید',
-    emptyDescription: 'پس از رزرو یک نوبت، اینجا نمایش داده می‌شود.',
-    loadMore: 'موارد بیشتر',
-    loadingMore: 'در حال بارگذاری…',
-    callProviderLabel: 'تماس با ارائه‌دهنده',
-
-    cancelAction: 'لغو رزرو',
-    reportNoShowAction: 'گزارش عدم حضور ارائه‌دهنده',
-    disputeAction: 'اعتراض',
-
-    cancelSheetTitle: 'لغو رزرو',
-    cancelSheetBody: 'آیا از لغو این رزرو مطمئن هستید؟',
-    cancelSheetConfirm: 'لغو رزرو',
-    cancelSheetConfirming: 'در حال لغو…',
-    cancelSheetBack: 'انصراف',
-    cancelSuccessToast: 'رزرو با موفقیت لغو شد.',
-
-    noShowSheetTitle: 'گزارش عدم حضور ارائه‌دهنده',
-    noShowSheetBody: 'در صورت تأیید، این مورد برای بررسی ثبت می‌شود.',
-    noShowSheetConfirm: 'ثبت گزارش',
-    noShowSheetConfirming: 'در حال ثبت…',
-    noShowSheetBack: 'انصراف',
-    noShowSuccessToast: 'گزارش شما ثبت شد.',
-
-    disputeSheetTitle: 'ثبت اعتراض',
-    disputeSheetBody: 'دلیل اعتراض خود را بنویسید.',
-    disputePlaceholder: 'توضیح دهید چه اتفاقی افتاده…',
-    disputeTooShort: 'دلیل اعتراض باید حداقل ۱۰ نویسه باشد.',
-    disputeTooLong: 'دلیل اعتراض نباید بیش از ۱۰۰۰ نویسه باشد.',
-    disputeSubmit: 'ثبت اعتراض',
-    disputeSubmitting: 'در حال ثبت…',
-    disputeBack: 'انصراف',
-    disputeSuccessToast: 'اعتراض شما ثبت شد.',
-  },
-  landing: {
-    heroBadge: 'رزرو آنلاین نوبت',
-    heroHeadline: 'نوبتت را آنلاین رزرو کن، بدون تماس و انتظار',
-    heroSubline:
-      'تقویم زنده، پرداخت امن آنلاین و محافظت از زمان رزرو — نوبت‌دهی که خودش کار می‌کند.',
-    heroCta: 'ورود با شماره موبایل',
-    heroSecondaryCta: 'ویژه‌ی کسب‌وکارها',
-    howItWorksTitle: 'چطور کار می‌کند',
-    step1Title: 'انتخاب خدمت و زمان',
-    step1: 'خدمت مورد نظر و یک بازهٔ خالی را از تقویم زنده انتخاب کن.',
-    step2Title: 'پرداخت آنلاین',
-    step2: 'مبلغ نوبت را امن و آنلاین پرداخت کن تا زمانت رزرو بماند.',
-    step3Title: 'دریافت اطلاعات تماس',
-    step3: 'بعد از پرداخت، اطلاعات تماس دو طرف رد و بدل می‌شود.',
-    featuresTitle: 'چرا وقتی',
-    featurePaymentProtection: 'پرداخت پیش از نوبت و محافظت از زمان رزرو',
-    featureLiveCalendar: 'تقویم زنده و همیشه به‌روز',
-    featureCancellationRules: 'قوانین شفاف لغو و عدم مراجعه',
-    featureSmsNotifications: 'اطلاع‌رسانی پیامکی نوبت‌ها',
-    trustTitle: 'خیالت راحت',
-    trustSecurePay: 'پرداخت امن',
-    trustSecurePayDesc: 'تراکنش‌ها از درگاه معتبر و امن انجام می‌شود.',
-    trustProtection: 'حفظ زمان رزرو',
-    trustProtectionDesc: 'با پرداخت پیش از نوبت، زمانت برایت نگه داشته می‌شود.',
-    trustNoCalls: 'بدون تماس و انتظار',
-    trustNoCallsDesc: 'همه‌چیز آنلاین است؛ نیازی به تماس تلفنی نیست.',
-    business: {
-      tag: 'ویژه‌ی کسب‌وکارها',
-      title: 'صاحب آرایشگاه یا سالن هستی؟',
-      headline: 'حتی وقتی نمیان، پولت رو می‌گیری',
-      subline:
-        'نوبت‌دهی تلفنی و پیام‌های اینستاگرام را با یک لینک ساده جایگزین کن؛ مشتری خودش رزرو و پرداخت می‌کند.',
-      benefit1: 'یک لینک اختصاصی برای بایوی اینستاگرام',
-      benefit2: 'پرداخت پیش از نوبت؛ کنسلیِ بی‌جبران، تمام',
-      benefit3: 'تقویم زنده و مدیریت خودکار نوبت‌ها',
-      benefit4: 'بدون منشی، بدون تماس تلفنی',
-      cta: 'رایگان شروع کنید',
-      // Mirrors the providers landing page's own hero CTA and note, so the two
-      // surfaces make the same promise — the link goes straight there.
-      ctaSecondary: 'قبلاً ثبت‌نام کرده‌اید؟ ورود',
-      note: 'بدون اشتراک ماهانه — بدون هزینه راه‌اندازی.',
-    },
+    /* The wallet. Refunds land here rather than going back to the card,
+       because a card refund in Iran takes days and a wallet credit is
+       instant — so the screen has to make clear the money is really theirs. */
+    walletTitle: 'کیف پول',
+    walletBalance: 'موجودی',
+    walletEmpty: 'هنوز تراکنشی نداشته‌اید.',
+    walletLedgerTitle: 'گردش حساب',
+    walletExplainer:
+      'مبالغ بازگشتی به کیف پول شما واریز می‌شود و در رزروهای بعدی قابل استفاده است.',
+    walletReason: {
+      refund: 'بازگشت وجه',
+      penalty: 'جریمه‌ی لغو',
+      compensation: 'جبران خسارت',
+      booking: 'پرداخت رزرو',
+      topup: 'افزایش موجودی',
+    } as Record<string, string>,
   },
 
-  pwa: {
-    updateTitle: 'نسخهٔ جدید آماده است',
-    updateBody: 'برای اعمال تغییرات، برنامه دوباره بارگذاری می‌شود.',
-    updateAction: 'بروزرسانی',
-    updateDismiss: 'بعداً',
-    offline: 'اتصال اینترنت برقرار نیست — اطلاعات ممکن است به‌روز نباشد.',
-    installTitle: 'وقتی را روی گوشی‌ات نصب کن',
-    installBody: 'دفعهٔ بعد مستقیم از صفحهٔ اصلی گوشی، بدون مرورگر.',
-    installAction: 'نصب',
-    installDismiss: 'نه، ممنون',
-    // — Install guide —
-    // Quoted labels stay in English wherever iOS or Chrome renders them in
-    // English regardless of device locale. Translating them would leave the user
-    // hunting for a menu item that does not exist.
-    guideTitle: 'افزودن وقتی به صفحهٔ اصلی',
-    guideOpen: 'راهنمای نصب',
-    guideClose: 'باشه',
-
-    stepsTitle: 'مرحله‌به‌مرحله',
-
-    iosSafari1: 'در نوار پایین Safari، دکمهٔ اشتراک‌گذاری را بزنید.',
-    iosSafari2: 'کمی پایین بروید و «Add to Home Screen» را انتخاب کنید.',
-    iosSafari3: 'در بالای صفحه روی «Add» بزنید.',
-
-    // The high-value branch: an Instagram-bio link opens in Instagram's in-app
-    // browser, which has no add-to-home-screen anywhere in its UI.
-    iosOtherTitle: 'اول این صفحه را در Safari باز کنید',
-    iosOther1: 'دکمهٔ منو (⋯) در گوشهٔ صفحه را بزنید.',
-    iosOther2: '«Open in Safari» یا «باز کردن در Safari» را انتخاب کنید.',
-    iosOther3: 'بعد از باز شدن Safari، دوباره همین راهنما را باز کنید.',
-    iosOtherNote:
-      'افزودن به صفحهٔ اصلی فقط در Safari ممکن است — مرورگرهای داخل اینستاگرام و تلگرام این امکان را ندارند.',
-
-    androidChrome1: 'دکمهٔ منو (⋮) در گوشهٔ بالای مرورگر را بزنید.',
-    androidChrome2:
-      '«Install app» یا «Add to Home screen» را انتخاب کنید. اگر دکمهٔ «نصب» بالا را زدید، همین کافی است.',
-    androidChrome3: 'روی «Install» یا «Add» بزنید.',
-
-    androidOtherTitle: 'اول این صفحه را در Chrome باز کنید',
-    androidOther1: 'دکمهٔ منو (⋮) در گوشهٔ صفحه را بزنید.',
-    androidOther2: '«Open in browser» یا «باز کردن در مرورگر» را انتخاب کنید.',
-    androidOther3: 'بعد از باز شدن Chrome، دوباره همین راهنما را باز کنید.',
-    androidOtherNote:
-      'مرورگرهای داخل اینستاگرام و تلگرام امکان افزودن به صفحهٔ اصلی را ندارند.',
-
-    desktop1: 'در نوار آدرس مرورگر، آیکون نصب را بزنید.',
-    desktop2: 'اگر آن را نمی‌بینید، از منوی مرورگر «Install» را انتخاب کنید.',
-    desktopNote: 'روی گوشی تجربهٔ بهتری خواهید داشت.',
-
-    installedTitle: 'نصب شده است',
-    installedBody: 'وقتی از صفحهٔ اصلی گوشی‌ات باز می‌شود. چیزی برای انجام نمانده.',
-
-    benefitsTitle: 'بعد از نصب چه فرقی می‌کند؟',
-    benefitFast: 'سریع‌تر باز می‌شود؛ دیگر منتظر بارگذاری مرورگر نمی‌مانی.',
-    benefitOffline:
-      'با اینترنت ضعیف یا قطع، صفحه باز می‌شود و آخرین اطلاعات را می‌بینی.',
-    benefitFullscreen: 'تمام‌صفحه و بدون نوار مرورگر، مثل یک برنامهٔ واقعی.',
-    benefitLink: 'نوبت‌هایت همیشه یک ضربه دورتر است.',
-
-    tipsTitle: 'نکته‌ها',
-    tipUpdate:
-      'هر وقت پیام «نسخهٔ جدید آماده است» را دیدی، روی «بروزرسانی» بزن تا آخرین نسخه را داشته باشی.',
-    tipOfflineStale:
-      'وقتی نوار «اتصال اینترنت برقرار نیست» را می‌بینی، ساعت‌های خالی ممکن است دیگر آزاد نباشند — قبل از رزرو صبر کن تا اتصال برگردد.',
-  },
 } as const;
 
 export function errorMessage(code: string, fallback?: string): string {

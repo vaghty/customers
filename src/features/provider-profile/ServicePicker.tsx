@@ -1,8 +1,8 @@
-import { Card, CardTitle } from '@/components/Card';
 import { Checkbox } from '@/components/Checkbox';
-import { faDigits, formatDuration, formatToman } from '@/lib/format';
+import { faDigits, formatDuration, formatToman } from '@/domain/money';
 import { strings } from '@/lib/strings';
 import type { PublicService } from '@/api/types';
+import { Card, CardTitle } from '@/ui';
 
 interface ServicePickerProps {
   services: PublicService[];

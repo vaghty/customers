@@ -104,7 +104,7 @@ export function Sheet({
       >
         <div className="vg-sheet-grip" aria-hidden="true" />
         {title && (
-          <h2 id={titleId} className="vg-card-title">
+          <h2 id={titleId} className="vg-card__eyebrow">
             {title}
           </h2>
         )}
@@ -114,3 +114,55 @@ export function Sheet({
     document.body,
   );
 }
+
+/* ------------------------------------------------------------------ *
+ * COMPOSITION
+ *
+ * Five sheets — hold, OTP, cancel, dispute, confirm — had each written the
+ * same three-part layout by hand: a stacked body, an alert paragraph, and a
+ * primary/secondary action row. They had already drifted: two of them added a
+ * manual <Spinner> beside a Button that was ALSO given `busy`, which renders
+ * its own, so a cancellation showed two spinners at once.
+ *
+ * These are plain components over the existing utilities rather than new
+ * `.vg-*` recipes, and that is a deliberate departure from the usual rule that
+ * shared layout belongs in tools/ds. Tailwind emits each utility exactly once
+ * no matter how many call sites use it, so moving `flex flex-col gap-3` into a
+ * recipe would ADD a rule without removing the utility — and the CSS budget is
+ * at 14.90 of 15.00 KB gzip. Recipes earn their place when they carry state or
+ * material; these carry neither.
+ * ------------------------------------------------------------------ */
+
+/** The sheet's stacked content region. */
+export function SheetBody({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-3">{children}</div>;
+}
+
+/**
+ * An action failure, announced.
+ *
+ * `role="alert"` so it is read when it appears rather than when the field is
+ * next focused — a sheet's error usually concerns the button, not an input, so
+ * there may be no next focus at all. Renders nothing when there is no message,
+ * so callers do not each repeat the guard.
+ */
+export function SheetError({ children }: { children?: ReactNode }) {
+  if (!children) return null;
+  return (
+    <p role="alert" className="text-[0.82rem] text-reserved">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * The action row: confirm first in the reading direction, dismiss second.
+ *
+ * Order is fixed here rather than left to each sheet, because a dismiss button
+ * that moves between screens is how someone cancels a booking they meant to
+ * confirm.
+ */
+export function SheetActions({ children }: { children: ReactNode }) {
+  return <div className="mt-2 flex gap-3">{children}</div>;
+}
+

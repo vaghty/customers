@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Button } from '@/components/Button';
 import { Skeleton } from '@/components/Skeleton';
+import { BrandMark } from '@/components/BrandMark';
 import {
   BackIcon,
-  CalendarIcon,
   CheckIcon,
   MoonIcon,
   ShareIcon,
@@ -12,31 +11,31 @@ import {
   UserIcon,
 } from '@/components/icons';
 import { useSession } from '@/auth/session';
-import { formatPhone } from '@/lib/format';
+import { formatPhone } from '@/domain/money';
 import { strings } from '@/lib/strings';
 import { toggleTheme, useTheme } from '@/lib/theme';
 import type { HeaderVariant } from '@/components/layout/chrome';
+import { Button } from '@/ui';
 
 const ICON_BUTTON =
   'flex h-11 w-11 flex-none items-center justify-center rounded-full text-text transition-colors duration-150 ease-(--ease) hover:bg-surface-hover active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2';
 
-/** Brand lockup — an accent tile + wordmark, always a link home. */
+/**
+ * Brand lockup — the وقتی mark + wordmark, always a link home.
+ *
+ * The `.vg-brand` recipe (mark size, gap, weight, hover tilt) is generated
+ * into `styles/brand.css` from the same source as the landing site's `.brand`,
+ * so the lockup a visitor saw on the marketing page is the one they see here.
+ */
 function Wordmark() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+      className="vg-brand rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
       aria-label={strings.nav.goHome}
     >
-      <span
-        className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-accent text-accent-ink"
-        aria-hidden="true"
-      >
-        <CalendarIcon className="h-[1.05rem] w-[1.05rem]" />
-      </span>
-      <span className="text-[1.05rem] font-bold text-text">
-        {strings.brand.wordmark}
-      </span>
+      <BrandMark size={1.5} />
+      <span className="text-[1.05rem]">{strings.brand.wordmark}</span>
     </Link>
   );
 }
@@ -115,7 +114,7 @@ function AuthSlot() {
   if (status === 'authenticated' && client) {
     return (
       <Button
-        variant="ghost"
+        variant="secondary"
         size="sm"
         onClick={() => navigate('/profile')}
         className="flex max-w-[10rem] items-center gap-2"

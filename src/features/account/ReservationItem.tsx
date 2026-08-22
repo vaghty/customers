@@ -1,11 +1,11 @@
 import { Link } from 'wouter';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import type { ClientReservationItem } from '@/api/types';
-import { formatDuration, formatPhone, formatToman } from '@/lib/format';
+import { formatDuration, formatPhone, formatToman } from '@/domain/money';
 import { strings } from '@/lib/strings';
-import { jalaliDayLabel, tehranDateOf, tehranTimeLabel } from '@/lib/time';
+import { accountCopy } from '@/features/account/copy';
+import { jalaliDayLabel, tehranDateOf, tehranTimeLabel } from '@/domain/time';
 import { StatusChip } from '@/features/account/StatusChip';
+import { Button, Card } from '@/ui';
 
 type ActionKind = 'cancel' | 'reportNoShow' | 'dispute';
 
@@ -41,10 +41,14 @@ export function ReservationItem({
   const actions = availableActions(item, new Date());
 
   return (
-    <Card noAnimation className="flex flex-col gap-2">
+    <Card className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-3">
+        {/* Links to the booking, not to the provider. The provider page is a
+            booking form; someone opening a past reservation wants the receipt,
+            the address and the actions — which is what `/reservations/:id` is.
+            Re-booking is one tap from there. */}
         <Link
-          href={`/${item.providerUsername}`}
+          href={`/reservations/${item.id}`}
           className="rounded-sm text-[0.98rem] font-bold text-text underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
         >
           {item.providerDisplayName}
@@ -57,9 +61,31 @@ export function ReservationItem({
         {tehranTimeLabel(end)}
       </p>
 
-      <p className="text-[0.9rem] font-bold text-text [font-variant-numeric:tabular-nums]">
-        {formatDuration(item.totalDurationMin)} ·{' '}
-        {formatToman(item.totalPriceRial)}
+      <p className="text-[0.85rem] text-text-soft">
+        {formatDuration(item.totalDurationMin)}
+      </p>
+
+      {/* Paid and still-owed, not the salon price alone. `totalPriceRial` is
+          what the appointment costs in full; on a 30% deposit the client has
+          paid roughly a third of it, and a row showing only the full figure
+          reads as a bill they have already settled. Both numbers, always. */}
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.9rem] [font-variant-numeric:tabular-nums]">
+        <span className="font-bold text-text">
+          {formatToman(item.money.payableNowRial)}
+        </span>
+        <span className="text-[0.78rem] text-text-faint">
+          {strings.money.payableNow}
+        </span>
+        {item.money.remainderRial > 0 && (
+          <>
+            <span className="font-bold text-text-soft">
+              {formatToman(item.money.remainderRial)}
+            </span>
+            <span className="text-[0.78rem] text-text-faint">
+              {strings.money.remainder}
+            </span>
+          </>
+        )}
       </p>
 
       {item.providerAddress && (
@@ -71,7 +97,7 @@ export function ReservationItem({
           href={`tel:${item.providerPhone}`}
           className="text-[0.85rem] font-bold text-accent-hover underline underline-offset-2"
         >
-          {strings.account.callProviderLabel} ·{' '}
+          {accountCopy.callProviderLabel} ·{' '}
           {formatPhone(item.providerPhone)}
         </a>
       )}
@@ -80,29 +106,29 @@ export function ReservationItem({
         <div className="mt-1 flex flex-wrap gap-2 border-t border-hair pt-3">
           {actions.includes('cancel') && (
             <Button
-              variant="ghost"
+              variant="secondary"
               className="text-[0.8rem]"
               onClick={() => onCancel(item.id)}
             >
-              {strings.account.cancelAction}
+              {accountCopy.cancelAction}
             </Button>
           )}
           {actions.includes('reportNoShow') && (
             <Button
-              variant="ghost"
+              variant="secondary"
               className="text-[0.8rem]"
               onClick={() => onReportNoShow(item.id)}
             >
-              {strings.account.reportNoShowAction}
+              {accountCopy.reportNoShowAction}
             </Button>
           )}
           {actions.includes('dispute') && (
             <Button
-              variant="ghost"
+              variant="secondary"
               className="text-[0.8rem]"
               onClick={() => onDispute(item.id)}
             >
-              {strings.account.disputeAction}
+              {accountCopy.disputeAction}
             </Button>
           )}
         </div>

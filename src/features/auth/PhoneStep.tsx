@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Button } from '@/components/Button';
-import { strings } from '@/lib/strings';
+import { authCopy } from '@/features/auth/copy';
+import { Button } from '@/ui';
 
 interface PhoneStepProps {
   onSubmit: (phone: string) => void | Promise<void>;
@@ -19,13 +19,13 @@ export function PhoneStep({ onSubmit, submitting, error }: PhoneStepProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5 text-[0.85rem] text-[--color-text-soft]">
-        {strings.auth.phoneLabel}
+        {authCopy.phoneLabel}
         <input
           type="tel"
           dir="ltr"
           inputMode="tel"
           autoComplete="tel"
-          placeholder={strings.auth.phonePlaceholder}
+          placeholder={authCopy.phonePlaceholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           disabled={submitting}
@@ -42,7 +42,7 @@ export function PhoneStep({ onSubmit, submitting, error }: PhoneStepProps) {
         block
         disabled={submitting || value.trim().length === 0}
       >
-        {strings.auth.requestCode}
+        {authCopy.requestCode}
       </Button>
     </form>
   );

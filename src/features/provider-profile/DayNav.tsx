@@ -1,4 +1,4 @@
-import { addDays, jalaliDayLabel } from '@/lib/time';
+import { addDays, jalaliDayLabel } from '@/domain/time';
 import { strings } from '@/lib/strings';
 
 interface DayNavProps {

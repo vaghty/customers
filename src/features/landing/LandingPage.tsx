@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import {
   BellIcon,
   CalendarIcon,
@@ -13,11 +11,13 @@ import {
   ShieldIcon,
   SparkleIcon,
 } from '@/components/icons';
-import { faDigits } from '@/lib/format';
-import { strings } from '@/lib/strings';
+import { faDigits } from '@/domain/money';
+import { landingCopy } from '@/features/landing/copy';
 import { PROVIDERS_BASE_URL } from '@/lib/env';
+import { Button, Card } from '@/ui';
+import { pageTitle, useHead } from '@/lib/useHead';
 
-const L = strings.landing;
+const L = landingCopy;
 
 /** Decorative booking-calendar illustration (pure SVG, no assets). */
 function HeroArt() {
@@ -159,6 +159,8 @@ const BUSINESS_BENEFITS: { icon: ReactNode; text: string }[] = [
 
 /** `/` — dual-audience marketing page (clients first, providers second). */
 export default function LandingPage() {
+  useHead({ title: pageTitle() });
+
   const [, navigate] = useLocation();
 
   function scrollToBusiness() {
@@ -195,7 +197,7 @@ export default function LandingPage() {
               <Button variant="primary" onClick={() => navigate('/login')}>
                 {L.heroCta}
               </Button>
-              <Button variant="ghost" onClick={scrollToBusiness}>
+              <Button variant="secondary" onClick={scrollToBusiness}>
                 {L.heroSecondaryCta}
               </Button>
             </div>
@@ -250,7 +252,7 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {TRUST.map((point) => (
-            <Card key={point.title} className="flex flex-col gap-2" noAnimation>
+            <Card key={point.title} className="flex flex-col gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-wash text-accent">
                 {point.icon}
               </span>
@@ -266,7 +268,7 @@ export default function LandingPage() {
       </section>
 
       {/* For business (dual audience) */}
-      <Card id="business" noAnimation className="scroll-mt-20">
+      <Card id="business" className="scroll-mt-20">
         <div className="flex flex-col gap-4">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-wash px-3 py-1 text-[0.72rem] font-semibold text-accent">
             <ScissorsIcon className="h-3.5 w-3.5" />
@@ -302,7 +304,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center gap-3 border-t border-hair pt-4">
             <a
               href={PROVIDERS_BASE_URL}
-              className="vg-btn vg-btn-primary px-[1.3rem] py-[0.8rem] text-[0.88rem]"
+              className="vg-btn vg-btn--primary"
             >
               {L.business.cta}
             </a>

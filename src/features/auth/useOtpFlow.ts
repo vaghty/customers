@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { requestOtp, verifyOtp } from '@/api/auth';
 import { ApiError } from '@/api/errors';
 import type { VerifyOtpResponse } from '@/api/types';
-import { toLatinDigits } from '@/lib/format';
-import { errorMessage, strings } from '@/lib/strings';
+import { toLatinDigits } from '@/domain/money';
+import { errorMessage } from '@/lib/strings';
+import { authCopy } from '@/features/auth/copy';
 
 const DEFAULT_EXPIRES_SECONDS = 120;
 const PHONE_PATTERN = /^(?:\+98|0098|98|0)?9\d{9}$/;
@@ -61,7 +62,7 @@ export function useOtpFlow({
     async (rawPhone: string) => {
       const normalized = normalizePhone(rawPhone);
       if (!PHONE_PATTERN.test(normalized)) {
-        setError(strings.auth.phoneInvalid);
+        setError(authCopy.phoneInvalid);
         return;
       }
       setSubmitting(true);

@@ -5,7 +5,7 @@ import {
   ChevronStartIcon,
   CloseIcon,
 } from '@/components/icons';
-import { faDigits } from '@/lib/format';
+import { faDigits } from '@/domain/money';
 import { strings } from '@/lib/strings';
 
 export interface LightboxImage {

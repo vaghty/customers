@@ -1,8 +1,10 @@
-import { Card } from '@/components/Card';
-import { MapPinIcon, StarIcon } from '@/components/icons';
-import { UPLOADS_BASE_URL } from '@/lib/env';
+import { MapPinIcon } from '@/components/icons';
+import { faDigits } from '@/domain/money';
+import { StarRating } from '@/features/reviews/StarRating';
+import { assetUrl } from '@/lib/env';
 import { strings } from '@/lib/strings';
 import type { PublicProviderResponse } from '@/api/types';
+import { Card } from '@/ui';
 
 interface ProviderHeroProps {
   provider: PublicProviderResponse;
@@ -39,9 +41,16 @@ export function ProviderHero({
       <div className="relative h-[7.5rem] w-full sm:h-[9rem]">
         {coverPhoto ? (
           <img
-            src={`${UPLOADS_BASE_URL}${coverPhoto.url}`}
+            src={assetUrl(coverPhoto.url)}
             alt={strings.provider.coverAlt(provider.displayName)}
             className="h-full w-full object-cover"
+            // This is the LCP element on the route every shared link lands on.
+            // `fetchPriority` is the lever that matters here rather than a
+            // <link rel="preload">: the URL only exists once the profile
+            // request has resolved, so a preload injected at that point is
+            // racing the <img> it would be preloading.
+            fetchPriority="high"
+            decoding="async"
           />
         ) : (
           <div
@@ -64,9 +73,15 @@ export function ProviderHero({
         <div className="-mt-9 mb-3 flex items-end gap-3">
           {coverPhoto ? (
             <img
-              src={`${UPLOADS_BASE_URL}${coverPhoto.url}`}
+              src={assetUrl(coverPhoto.url)}
+              // Deliberately the same URL as the cover above: one network
+              // request, two placements, served from the memory cache the
+              // second time. Please do not "fix" this into a separate avatar
+              // fetch — it would double the image weight on the app's most
+              // bandwidth-sensitive route to show the same picture.
               alt={strings.provider.avatarAlt(provider.displayName)}
               className="h-[4.5rem] w-[4.5rem] flex-none rounded-full border-4 border-card-solid object-cover shadow-card"
+              decoding="async"
             />
           ) : (
             <div
@@ -86,19 +101,40 @@ export function ProviderHero({
           <span className="inline-flex items-center rounded-full bg-accent-wash px-2.5 py-1 text-[0.75rem] font-semibold text-accent">
             {categoryLabel}
           </span>
-          {/* Social-proof slot: laid out now, populated when reviews land,
-              so adding them later is not a re-layout. */}
-          <span className="inline-flex items-center gap-1 text-[0.75rem] text-text-faint">
-            <StarIcon className="h-3.5 w-3.5 text-accent" />
-            {strings.provider.ratingsSoon}
-          </span>
+          {/* Rendered only when there is a real rating. A provider with no
+              reviews shows nothing here — which is why `ratingAverage` is
+              null rather than 0 on the wire, and why the "coming soon"
+              placeholder that used to sit here was removed rather than
+              left promising something. */}
+          {provider.ratingAverage !== null && provider.ratingCount > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <StarRating value={provider.ratingAverage} />
+              <span className="text-[0.75rem] font-semibold text-text [font-variant-numeric:tabular-nums]">
+                {faDigits(
+                  provider.ratingAverage.toFixed(1).replace('.', '٫'),
+                )}
+              </span>
+              <span className="text-[0.75rem] text-text-faint">
+                {strings.reviews.countLabel(faDigits(provider.ratingCount))}
+              </span>
+            </span>
+          )}
         </div>
 
+        {/* The address is a link, not a label. A client reading this page is
+            deciding whether they can get there; an inert string makes them
+            copy it into another app by hand. Opens in a new tab so the booking
+            they were part-way through is still here when they come back. */}
         {provider.address && (
-          <p className="mt-2.5 flex items-start gap-1.5 text-[0.82rem] leading-relaxed text-text-soft">
+          <a
+            href={`https://maps.google.com/?q=${encodeURIComponent(provider.address)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2.5 flex items-start gap-1.5 rounded-sm text-[0.82rem] leading-relaxed text-text-soft underline-offset-2 hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
             <MapPinIcon className="mt-0.5 h-4 w-4 flex-none text-text-faint" />
             {provider.address}
-          </p>
+          </a>
         )}
 
         {provider.bio && (

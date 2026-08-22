@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { DayAvailabilityResponse } from '@/api/types';
 import {
   applyHeldRange,
   buildDayRows,
   findFit,
   rowIndexForInstant,
   selectionRowSpan,
-} from '@/features/provider-profile/slotMath';
+  type DayIntervals,
+} from '@/domain/availability';
 
 const DATE = '2026-07-16';
 
@@ -18,11 +18,11 @@ const FULL_DAY_OPEN = [
 ];
 
 function availability(
-  busy: DayAvailabilityResponse['busy'],
-  free: DayAvailabilityResponse['free'],
-  open: DayAvailabilityResponse['open'] = FULL_DAY_OPEN,
-): DayAvailabilityResponse {
-  return { date: DATE, open, busy, free };
+  busy: DayIntervals['busy'],
+  free: DayIntervals['free'],
+  open: DayIntervals['open'] = FULL_DAY_OPEN,
+): DayIntervals {
+  return { open, busy, free };
 }
 
 describe('buildDayRows', () => {

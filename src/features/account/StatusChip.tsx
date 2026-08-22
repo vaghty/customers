@@ -1,5 +1,5 @@
 import type { ReservationStatus } from '@/api/types';
-import { strings } from '@/lib/strings';
+import { accountCopy } from '@/features/account/copy';
 
 const STATUS_CLASS: Record<ReservationStatus, string> = {
   held: 'bg-held-bg text-held',
@@ -21,7 +21,7 @@ export function StatusChip({ status }: StatusChipProps) {
     <span
       className={`inline-flex flex-none items-center rounded-full px-2.5 py-1 text-[0.72rem] font-bold ${STATUS_CLASS[status]}`}
     >
-      {strings.account.reservationStatusLabel[status]}
+      {accountCopy.reservationStatusLabel[status]}
     </span>
   );
 }

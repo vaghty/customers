@@ -1,13 +1,26 @@
-import { Button } from '@/components/Button';
 import { Spinner } from '@/components/Spinner';
-import { formatDuration, formatToman } from '@/lib/format';
-import { tehranTimeLabel } from '@/lib/time';
+import { Button } from '@/ui';
+import type { QuoteResponse } from '@/api/types';
+import { formatDuration, formatToman } from '@/domain/money';
+import { tehranTimeLabel } from '@/domain/time';
 import { strings } from '@/lib/strings';
 
 interface ReserveBarProps {
   selectedServiceCount: number;
   totalDurationMin: number;
   totalPriceRial: number;
+  /**
+   * The server's price for this basket, or null while it is still loading or
+   * nothing is selected.
+   *
+   * The bar's headline figure is `quote.payableNowRial` — the deposit plus the
+   * guarantee fee, which is what the gateway will charge. It used to be
+   * `totalPriceRial`, the full salon price, which on a 30%-deposit booking is
+   * roughly three times too large. A client who reads that number, taps
+   * «رزرو», and then sees a smaller figure has been shown two different
+   * prices for the same appointment before they have paid anything.
+   */
+  quote: QuoteResponse | null;
   selectedTime: Date | null;
   onReserve: () => void;
   /** True while the hold is being created — disables the button and shows a spinner. */
@@ -25,18 +38,23 @@ export function ReserveBar({
   selectedServiceCount,
   totalDurationMin,
   totalPriceRial,
+  quote,
   selectedTime,
   onReserve,
   loading = false,
 }: ReserveBarProps) {
-  const totalLine =
-    selectedServiceCount > 0
-      ? `${formatDuration(totalDurationMin)} · ${
-          totalPriceRial === 0
-            ? strings.payments.freeBadge
-            : formatToman(totalPriceRial)
-        }`
-      : strings.services.selectPrompt;
+  const isFree = totalPriceRial === 0;
+
+  // While the quote is in flight the bar shows the duration alone rather than
+  // a placeholder price. Showing the service price "for now" and swapping it
+  // for a smaller one a moment later is the exact confusion this is fixing.
+  const headline = (() => {
+    if (selectedServiceCount === 0) return strings.services.selectPrompt;
+    if (isFree)
+      return `${formatDuration(totalDurationMin)} · ${strings.payments.freeBadge}`;
+    if (!quote) return formatDuration(totalDurationMin);
+    return `${formatDuration(totalDurationMin)} · ${formatToman(quote.payableNowRial)}`;
+  })();
 
   let metaLine: string = strings.booking.reserveMetaNoSelection;
   let buttonLabel: string = strings.booking.reserveButtonNeedBoth;
@@ -60,14 +78,24 @@ export function ReserveBar({
           {metaLine}
         </span>
         <strong className="block truncate text-[1.05rem] font-bold leading-tight text-text [font-variant-numeric:tabular-nums]">
-          {totalLine}
+          {headline}
         </strong>
+        {/* The second line is what makes the first one honest: it names the
+            headline as the amount payable now and states the remainder, so
+            the smaller figure never reads as a discount on the service. */}
+        {quote && !isFree && quote.remainderRial > 0 && (
+          <span className="block truncate text-[0.72rem] text-text-faint">
+            {strings.money.payableNow} ·{' '}
+            {strings.money.remainder}: {formatToman(quote.remainderRial)}
+          </span>
+        )}
       </div>
       <Button
         variant="primary"
-        disabled={disabled || loading}
+        disabled={disabled}
+        busy={loading}
         onClick={onReserve}
-        className="flex flex-none items-center justify-center gap-2 whitespace-nowrap min-[960px]:w-full"
+        className="flex-none whitespace-nowrap min-[960px]:w-full"
       >
         {loading && <Spinner size={1} />}
         {buttonLabel}

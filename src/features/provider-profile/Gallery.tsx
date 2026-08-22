@@ -1,10 +1,10 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
-import { Card, CardTitle } from '@/components/Card';
 import type { LightboxImage } from '@/components/Lightbox';
-import { UPLOADS_BASE_URL } from '@/lib/env';
-import { faDigits } from '@/lib/format';
+import { assetUrl } from '@/lib/env';
+import { faDigits } from '@/domain/money';
 import { strings } from '@/lib/strings';
 import type { ProviderPhoto } from '@/api/types';
+import { Card, CardTitle } from '@/ui';
 
 // Only needed once someone actually opens a photo, so it stays off the
 // provider route's initial chunk.
@@ -40,7 +40,7 @@ export function Gallery({
     () =>
       sorted.map((photo, index) => ({
         id: photo.id,
-        src: `${UPLOADS_BASE_URL}${photo.url}`,
+        src: assetUrl(photo.url),
         alt: strings.provider.portfolioAlt(providerName, faDigits(index + 1)),
       })),
     [sorted, providerName],

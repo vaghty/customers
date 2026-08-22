@@ -1,106 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/Button';
+import { useMemo } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Spinner } from '@/components/Spinner';
-import { Toast } from '@/components/Toast';
-import { ApiError } from '@/api/errors';
-import {
-  cancelReservation,
-  disputeReservation,
-  reportProviderNoShow,
-} from '@/api/reservations';
 import { errorMessage, strings } from '@/lib/strings';
-import { ConfirmActionSheet } from '@/features/account/ConfirmActionSheet';
-import { DisputeSheet } from '@/features/account/DisputeSheet';
+import { accountCopy } from '@/features/account/copy';
+import { groupReservations } from '@/features/account/groupReservations';
 import { ReservationItem } from '@/features/account/ReservationItem';
+import { useReservationActions } from '@/features/account/useReservationActions';
 import { useReservations } from '@/features/account/useReservations';
+import { Button } from '@/ui';
 
-const TOAST_DURATION_MS = 3500;
-
-type Action =
-  | { kind: 'idle' }
-  | { kind: 'cancel'; id: string; busy: boolean; error: string | null }
-  | { kind: 'reportNoShow'; id: string; busy: boolean; error: string | null }
-  | { kind: 'dispute'; id: string; busy: boolean; error: string | null };
-
-interface ToastState {
-  message: string;
-  tone: 'default' | 'error';
-}
-
-function apiErrorMessage(err: unknown): string {
-  return errorMessage(err instanceof ApiError ? err.code : 'UNKNOWN');
-}
+/**
+ * The client's booking history, newest first.
+ *
+ * Roughly half of this component used to be the cancel/no-show/dispute state
+ * machine and its three sheets. That moved to `useReservationActions` when
+ * `/reservations/:id` needed the same actions — see the note there for why a
+ * second implementation of cancellation specifically was not an option.
+ */
+const GROUP_LABEL = {
+  upcoming: accountCopy.groupUpcoming,
+  past: accountCopy.groupPast,
+} as const;
 
 export function ReservationList() {
   const reservations = useReservations();
-  const [action, setAction] = useState<Action>({ kind: 'idle' });
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { start, sheets } = useReservationActions(reservations.refetch);
 
-  const showToast = useCallback(
-    (message: string, tone: ToastState['tone'] = 'default') => {
-      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-      setToast({ message, tone });
-      toastTimeoutRef.current = setTimeout(
-        () => setToast(null),
-        TOAST_DURATION_MS,
-      );
-    },
-    [],
+  // Captured once per mount rather than read during render, so a row cannot
+  // jump between groups as the user scrolls. `items` is the real dependency;
+  // re-grouping when a page is appended is exactly what should happen.
+  const now = useMemo(() => new Date(), []);
+  const groups = useMemo(
+    () => groupReservations(reservations.items, now),
+    [reservations.items, now],
   );
-
-  useEffect(
-    () => () => {
-      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-    },
-    [],
-  );
-
-  function closeAction() {
-    setAction({ kind: 'idle' });
-  }
-
-  async function confirmCancel() {
-    if (action.kind !== 'cancel') return;
-    setAction({ ...action, busy: true, error: null });
-    try {
-      await cancelReservation(action.id);
-      closeAction();
-      showToast(strings.account.cancelSuccessToast);
-      reservations.refetch();
-    } catch (err) {
-      setAction({ ...action, busy: false, error: apiErrorMessage(err) });
-    }
-  }
-
-  async function confirmReportNoShow() {
-    if (action.kind !== 'reportNoShow') return;
-    setAction({ ...action, busy: true, error: null });
-    try {
-      await reportProviderNoShow(action.id);
-      closeAction();
-      showToast(strings.account.noShowSuccessToast);
-      reservations.refetch();
-    } catch (err) {
-      setAction({ ...action, busy: false, error: apiErrorMessage(err) });
-    }
-  }
-
-  async function submitDispute(reason: string) {
-    if (action.kind !== 'dispute') return;
-    setAction({ ...action, busy: true, error: null });
-    try {
-      await disputeReservation(action.id, { reason });
-      closeAction();
-      showToast(strings.account.disputeSuccessToast);
-      reservations.refetch();
-    } catch (err) {
-      setAction({ ...action, busy: false, error: apiErrorMessage(err) });
-    }
-  }
 
   if (reservations.loading && reservations.items.length === 0) {
     return (
@@ -126,80 +61,52 @@ export function ReservationList() {
   if (reservations.items.length === 0) {
     return (
       <EmptyState
-        title={strings.account.emptyTitle}
-        description={strings.account.emptyDescription}
+        title={accountCopy.emptyTitle}
+        description={accountCopy.emptyDescription}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {reservations.items.map((item) => (
-        <ReservationItem
-          key={item.id}
-          item={item}
-          onCancel={(id) =>
-            setAction({ kind: 'cancel', id, busy: false, error: null })
-          }
-          onReportNoShow={(id) =>
-            setAction({ kind: 'reportNoShow', id, busy: false, error: null })
-          }
-          onDispute={(id) =>
-            setAction({ kind: 'dispute', id, busy: false, error: null })
-          }
-        />
+      {/* Grouped rather than one flat newest-first list. The client opens this
+          screen to check their next appointment; before this it could sit
+          anywhere below a year of history. The headings are real <h2>s, so the
+          two regions are navigable by heading in a screen reader. */}
+      {groups.map((group) => (
+        <section key={group.key} className="flex flex-col gap-3">
+          {/* The eyebrow RECIPE on a real <h2>, not the CardEyebrow component:
+              that one is deliberately a <p> so a label does not enter the
+              document outline. Here the outline is the point — these are two
+              navigable regions — so it follows the same pattern Footer uses. */}
+          <h2 className="vg-card__eyebrow mt-1">{GROUP_LABEL[group.key]}</h2>
+          {group.items.map((item) => (
+            <ReservationItem
+              key={item.id}
+              item={item}
+              onCancel={(id) => start('cancel', id)}
+              onReportNoShow={(id) => start('reportNoShow', id)}
+              onDispute={(id) => start('dispute', id)}
+            />
+          ))}
+        </section>
       ))}
 
       {reservations.hasMore && (
         <Button
-          variant="ghost"
+          variant="secondary"
           disabled={reservations.loadingMore}
           onClick={reservations.loadMore}
           className="flex items-center justify-center gap-2"
         >
           {reservations.loadingMore && <Spinner size={1} />}
           {reservations.loadingMore
-            ? strings.account.loadingMore
-            : strings.account.loadMore}
+            ? accountCopy.loadingMore
+            : accountCopy.loadMore}
         </Button>
       )}
 
-      <ConfirmActionSheet
-        open={action.kind === 'cancel'}
-        title={strings.account.cancelSheetTitle}
-        body={strings.account.cancelSheetBody}
-        confirmLabel={strings.account.cancelSheetConfirm}
-        confirmingLabel={strings.account.cancelSheetConfirming}
-        backLabel={strings.account.cancelSheetBack}
-        busy={action.kind === 'cancel' && action.busy}
-        errorMessage={action.kind === 'cancel' ? action.error : null}
-        onConfirm={() => void confirmCancel()}
-        onClose={closeAction}
-      />
-
-      <ConfirmActionSheet
-        open={action.kind === 'reportNoShow'}
-        title={strings.account.noShowSheetTitle}
-        body={strings.account.noShowSheetBody}
-        confirmLabel={strings.account.noShowSheetConfirm}
-        confirmingLabel={strings.account.noShowSheetConfirming}
-        backLabel={strings.account.noShowSheetBack}
-        busy={action.kind === 'reportNoShow' && action.busy}
-        errorMessage={action.kind === 'reportNoShow' ? action.error : null}
-        onConfirm={() => void confirmReportNoShow()}
-        onClose={closeAction}
-      />
-
-      <DisputeSheet
-        key={action.kind === 'dispute' ? action.id : 'dispute-closed'}
-        open={action.kind === 'dispute'}
-        submitting={action.kind === 'dispute' && action.busy}
-        errorMessage={action.kind === 'dispute' ? action.error : null}
-        onSubmit={(reason) => void submitDispute(reason)}
-        onClose={closeAction}
-      />
-
-      {toast && <Toast message={toast.message} tone={toast.tone} />}
+      {sheets}
     </div>
   );
 }

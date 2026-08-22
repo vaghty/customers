@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Button } from '@/components/Button';
-import { faDigits } from '@/lib/format';
-import { strings } from '@/lib/strings';
+import { faDigits } from '@/domain/money';
+import { authCopy } from '@/features/auth/copy';
+import { Button } from '@/ui';
 
 const CODE_LENGTH = 5;
 
@@ -42,10 +42,10 @@ export function CodeStep({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="text-[0.85rem] text-[--color-text-soft]">
-        {strings.auth.codeHint(phone)}
+        {authCopy.codeHint(phone)}
       </p>
       <label className="flex flex-col gap-1.5 text-[0.85rem] text-[--color-text-soft]">
-        {strings.auth.codeLabel}
+        {authCopy.codeLabel}
         <input
           type="text"
           dir="ltr"
@@ -68,7 +68,7 @@ export function CodeStep({
         block
         disabled={submitting || value.length !== CODE_LENGTH}
       >
-        {strings.auth.verifyCode}
+        {authCopy.verifyCode}
       </Button>
       <div className="flex items-center justify-between text-[0.82rem] text-[--color-text-faint]">
         <button
@@ -76,7 +76,7 @@ export function CodeStep({
           onClick={onEditPhone}
           className="rounded-sm underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
         >
-          {strings.auth.editPhone}
+          {authCopy.editPhone}
         </button>
         <button
           type="button"
@@ -85,8 +85,8 @@ export function CodeStep({
           className="rounded-sm underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:no-underline disabled:opacity-60"
         >
           {resendSeconds > 0
-            ? strings.auth.resendCountdown(faDigits(resendSeconds))
-            : strings.auth.resend}
+            ? authCopy.resendCountdown(faDigits(resendSeconds))
+            : authCopy.resend}
         </button>
       </div>
     </form>

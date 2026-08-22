@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/Button';
-import { strings } from '@/lib/strings';
+import { pwaCopy } from '@/pwa/copy';
 import { useConnectivity } from '@/lib/useConnectivity';
 import { applyUpdate, onUpdateAvailable } from '@/pwa/registerPwa';
 import { InstallGuide } from '@/pwa/InstallGuide';
@@ -22,6 +21,7 @@ import {
   writeInstallDismissedAt,
   writeNagState,
 } from '@/pwa/storage';
+import { Button } from '@/ui';
 
 /**
  * Every PWA-owned piece of chrome, in one lazily-loaded module.
@@ -46,7 +46,7 @@ function OfflineBar() {
       aria-live="polite"
       className="bg-reserved-bg text-reserved px-4 py-1.5 text-center text-[0.78rem]"
     >
-      {strings.pwa.offline}
+      {pwaCopy.offline}
     </div>
   );
 }
@@ -83,16 +83,16 @@ function UpdatePrompt() {
   return (
     <div className="vg-card mx-auto flex max-w-[min(92vw,26rem)] flex-col gap-2 p-4">
       <p className="text-text text-[0.9rem] font-bold">
-        {strings.pwa.updateTitle}
+        {pwaCopy.updateTitle}
       </p>
-      <p className="text-text-soft text-[0.8rem]">{strings.pwa.updateBody}</p>
+      <p className="text-text-soft text-[0.8rem]">{pwaCopy.updateBody}</p>
       <div className="flex gap-2">
         <Button size="sm" onClick={applyUpdate}>
-          {strings.pwa.updateAction}
+          {pwaCopy.updateAction}
         </Button>
         {dismissible && (
-          <Button size="sm" variant="ghost" onClick={dismiss}>
-            {strings.pwa.updateDismiss}
+          <Button size="sm" variant="secondary" onClick={dismiss}>
+            {pwaCopy.updateDismiss}
           </Button>
         )}
       </div>
@@ -190,17 +190,17 @@ function InstallPrompt({ bannerAllowed }: { bannerAllowed: boolean }) {
       {showBanner && (
         <div className="vg-card mx-auto flex max-w-[min(92vw,26rem)] flex-col gap-2 p-4">
           <p className="text-text text-[0.9rem] font-bold">
-            {strings.pwa.installTitle}
+            {pwaCopy.installTitle}
           </p>
           <p className="text-text-soft text-[0.8rem]">
-            {strings.pwa.installBody}
+            {pwaCopy.installBody}
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => setGuideOpen(true)}>
-              {strings.pwa.installAction}
+              {pwaCopy.installAction}
             </Button>
-            <Button size="sm" variant="ghost" onClick={dismiss}>
-              {strings.pwa.installDismiss}
+            <Button size="sm" variant="secondary" onClick={dismiss}>
+              {pwaCopy.installDismiss}
             </Button>
           </div>
         </div>

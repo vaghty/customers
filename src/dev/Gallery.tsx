@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Card, CardTitle } from '@/components/Card';
-import { Button } from '@/components/Button';
+import { SystemGallery } from '@/dev/SystemGallery';
 import { Checkbox } from '@/components/Checkbox';
 import { Sheet } from '@/components/Sheet';
 import { Skeleton } from '@/components/Skeleton';
@@ -11,6 +10,7 @@ import { EmptyState } from '@/components/EmptyState';
 import Lightbox, { type LightboxImage } from '@/components/Lightbox';
 import { useSession } from '@/auth/session';
 import { toggleTheme, useTheme } from '@/lib/theme';
+import { Button, Card, CardTitle } from '@/ui';
 
 /** Asset-free placeholder photos so the gallery/lightbox are demoable offline. */
 function swatch(fill: string, label: string): string {
@@ -41,7 +41,11 @@ export function Gallery() {
 
   return (
     <div className="mx-auto grid max-w-[720px] gap-[1.1rem] p-[clamp(1rem,4vw,2.5rem)]">
-      <Card delay={0} noAnimation>
+      {/* The shared system, generated identically into both apps. Anything
+          below it is this app's own. */}
+      <SystemGallery />
+
+      <Card>
         <CardTitle>نشست (Session)</CardTitle>
         <p className="text-[0.85rem] text-text-soft">
           وضعیت: <span className="tabular-nums">{session.status}</span>
@@ -53,7 +57,7 @@ export function Gallery() {
         )}
         {session.client && (
           <Button
-            variant="ghost"
+            variant="secondary"
             className="mt-3"
             onClick={() => void session.logout()}
           >
@@ -66,7 +70,7 @@ export function Gallery() {
         <CardTitle>تم و پالت</CardTitle>
         <button
           type="button"
-          className="vg-btn vg-btn-ghost px-4 py-2.5 text-[0.85rem]"
+          className="vg-btn vg-btn--secondary vg-btn--sm"
           onClick={toggleTheme}
         >
           تغییر تم (فعلی: {theme})
@@ -123,7 +127,7 @@ export function Gallery() {
         <CardTitle>دکمه‌ها</CardTitle>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary">دکمه‌ی اصلی</Button>
-          <Button variant="ghost">دکمه‌ی فرعی</Button>
+          <Button variant="secondary">دکمه‌ی فرعی</Button>
           <Button variant="primary" disabled>
             غیرفعال
           </Button>
@@ -132,7 +136,7 @@ export function Gallery() {
           <Button variant="primary" size="sm">
             کوچک (هدر)
           </Button>
-          <Button variant="ghost" size="sm">
+          <Button variant="secondary" size="sm">
             کوچک فرعی
           </Button>
         </div>
@@ -246,10 +250,10 @@ export function Gallery() {
       <Card>
         <CardTitle>پنجره و توست</CardTitle>
         <div className="flex flex-wrap gap-3">
-          <Button variant="ghost" onClick={() => setSheetOpen(true)}>
+          <Button variant="secondary" onClick={() => setSheetOpen(true)}>
             باز کردن پنجره
           </Button>
-          <Button variant="ghost" onClick={() => setShowToast((v) => !v)}>
+          <Button variant="secondary" onClick={() => setShowToast((v) => !v)}>
             نمایش توست
           </Button>
         </div>

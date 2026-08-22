@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { ErrorState } from '@/components/ErrorState';
 import { Spinner } from '@/components/Spinner';
 import { ApiError } from '@/api/errors';
 import { getReservationDetail } from '@/api/reservations';
 import type { ReservationDetailResponse } from '@/api/types';
 import { useSession } from '@/auth/session';
-import { formatDuration, formatPhone, formatToman } from '@/lib/format';
+import { formatDuration, formatPhone, formatToman } from '@/domain/money';
 import { errorMessage, strings } from '@/lib/strings';
-import { jalaliDayLabel, tehranDateOf, tehranTimeLabel } from '@/lib/time';
+import { paymentCopy } from '@/features/booking/paymentCopy';
+import { jalaliDayLabel, tehranDateOf, tehranTimeLabel } from '@/domain/time';
 import * as pendingReservation from '@/features/booking/pendingReservation';
+import { track } from '@/lib/analytics';
 import { markHasBooked } from '@/pwa/storage';
+import { Button, Card, MoneyBreakdown } from '@/ui';
+import { pageTitle, useHead } from '@/lib/useHead';
 
 const MAX_POLL_ATTEMPTS = 15;
 const POLL_INTERVAL_MS = 3000;
@@ -33,6 +35,8 @@ type PageState =
  * generic-success state instead of re-fetching forever.
  */
 export default function PaymentSuccessPage() {
+  useHead({ title: pageTitle(strings.head.paymentSuccess) });
+
   const { status: sessionStatus } = useSession();
   const [, navigate] = useLocation();
   const [state, setState] = useState<PageState>({ kind: 'resolving' });
@@ -65,6 +69,10 @@ export default function PaymentSuccessPage() {
         const detail = await getReservationDetail(id!);
         if (cancelled) return;
         if (detail.status === 'confirmed' || detail.status === 'completed') {
+          // The bottom of the funnel, and the only place it can honestly be
+          // recorded: the gateway's redirect proves the payer came back, not
+          // that the payment verified. This branch is the server confirming it.
+          track({ name: 'payment_succeeded', reservationId: id! });
           setState({ kind: 'confirmed', detail });
           return;
         }
@@ -78,6 +86,20 @@ export default function PaymentSuccessPage() {
         );
       } catch (err) {
         if (cancelled) return;
+        // A payer with no live session still paid. The gateway may return
+        // them in a different browser context than the one that started
+        // checkout — on iOS the return opens in Safari rather than in an
+        // installed PWA, and the two do not share storage — so a 401 here
+        // means "we cannot show you the details", not "something went
+        // wrong". Rendering an error page immediately after a successful
+        // payment is alarming and, worse, invites a second attempt.
+        if (
+          err instanceof ApiError &&
+          (err.code === 'UNAUTHORIZED' || err.status === 401)
+        ) {
+          setState({ kind: 'generic' });
+          return;
+        }
         setState({
           kind: 'error',
           error:
@@ -118,56 +140,93 @@ export default function PaymentSuccessPage() {
       <Card className="w-full max-w-[420px]">
         {state.kind === 'resolving' || state.kind === 'polling' ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <Spinner label={strings.payment.verifyingTitle} />
+            <Spinner label={paymentCopy.verifyingTitle} />
             <p className="text-[0.85rem] text-text-soft">
-              {strings.payment.verifyingDescription}
+              {paymentCopy.verifyingDescription}
             </p>
           </div>
         ) : state.kind === 'generic' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             <p className="text-[0.98rem] font-bold text-text">
-              {strings.payment.genericSuccessTitle}
+              {paymentCopy.genericSuccessTitle}
             </p>
             <p className="text-[0.85rem] text-text-soft">
-              {strings.payment.genericSuccessDescription}
+              {paymentCopy.genericSuccessDescription}
             </p>
             <Button onClick={() => navigate('/profile')}>
-              {strings.payment.viewReservationsCta}
+              {paymentCopy.viewReservationsCta}
             </Button>
           </div>
         ) : state.kind === 'timeout' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             <p className="text-[0.85rem] text-text-soft">
-              {strings.payment.verifyingTimeoutDescription}
+              {paymentCopy.verifyingTimeoutDescription}
             </p>
             <Button onClick={() => navigate('/profile')}>
-              {strings.payment.viewReservationsCta}
+              {paymentCopy.viewReservationsCta}
             </Button>
           </div>
         ) : state.kind === 'confirmed' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             <p className="text-[0.98rem] font-bold text-text">
-              {strings.payment.successTitle}
+              {paymentCopy.successTitle}
             </p>
             <p className="text-[0.85rem] text-text-soft">
               {jalaliDayLabel(tehranDateOf(new Date(state.detail.startTime)))} ·{' '}
               {tehranTimeLabel(new Date(state.detail.startTime))}
             </p>
-            <p className="text-[0.95rem] font-bold text-text [font-variant-numeric:tabular-nums]">
-              {formatDuration(state.detail.totalDurationMin)} ·{' '}
-              {formatToman(state.detail.totalPriceRial)}
+            <p className="text-[0.9rem] text-text-soft">
+              {formatDuration(state.detail.totalDurationMin)}
             </p>
+
+            {/* Itemised, not a single figure. The client has just been charged
+                the deposit plus the guarantee fee and still owes the
+                remainder at the chair — showing only the service price here
+                would imply they have paid it in full, and showing only the
+                charged amount would hide what is still owed. Both numbers
+                have to be on this screen or the client finds out at the
+                counter. */}
+            <MoneyBreakdown
+              className="w-full text-start"
+              lines={[
+                {
+                  label: strings.money.servicePrice,
+                  rial: state.detail.money.totalPriceRial,
+                },
+                {
+                  label: strings.money.deposit,
+                  rial: state.detail.money.depositRial,
+                },
+                {
+                  label: strings.money.guaranteeFee,
+                  rial: state.detail.money.guaranteeFeeRial,
+                },
+                {
+                  label: strings.money.payableNow,
+                  rial: state.detail.money.payableNowRial,
+                  kind: 'total',
+                  hideWhenZero: false,
+                },
+              ]}
+              note={
+                state.detail.money.remainderRial > 0
+                  ? strings.money.remainderNote(
+                      formatToman(state.detail.money.remainderRial),
+                    )
+                  : strings.money.fullyPrepaidNote
+              }
+            />
             {state.detail.providerPhone && (
               <a
                 href={`tel:${state.detail.providerPhone}`}
                 className="text-[0.9rem] font-bold text-accent-hover underline underline-offset-2"
               >
-                {strings.payment.providerPhoneLabel} ·{' '}
+                {paymentCopy.providerPhoneLabel} ·{' '}
                 {formatPhone(state.detail.providerPhone)}
               </a>
             )}
             <Button onClick={() => navigate('/profile')}>
-              {strings.payment.viewReservationsCta}
+              {paymentCopy.viewReservationsCta}
             </Button>
           </div>
         ) : (

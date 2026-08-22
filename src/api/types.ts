@@ -1,26 +1,95 @@
-// A.1 Auth
+/**
+ * The API contract, as this app names it.
+ *
+ * ── WHAT CHANGED, AND WHY IT MATTERS ──────────────────────────────────────
+ *
+ * This file used to be a hand-written mirror of the API. It drifted two
+ * generations behind the data model without anything failing: the server had
+ * been returning a full money breakdown on every reservation for weeks —
+ * deposit, guarantee fee, remainder, cancellation policy — and this file did
+ * not mention any of it, so the app could not render a deposit because
+ * nothing had told it deposits existed. `PublicConfigResponse` here listed
+ * two fields; the real one has ten.
+ *
+ * It is now a **thin alias layer over `generated.ts`**, which is produced from
+ * the API's own OpenAPI document by `yarn openapi` in `api/` and verified in
+ * CI by `yarn openapi --check`. A DTO change is now a compile error here
+ * instead of a blank space in the UI.
+ *
+ * ── WHAT IS STILL ALLOWED TO LIVE HERE ────────────────────────────────────
+ *
+ * 1. **Aliases** that give a server name this app's name — `ClientReservationItem`
+ *    for `ClientReservationResponse`. Kept because renaming 40 call sites to
+ *    prove a point is not an improvement, and an alias cannot drift.
+ * 2. **Types the server does not describe**: query-parameter bags, and the
+ *    envelope shapes the generated `Paginated` generic is instantiated into.
+ *
+ * Anything else — any hand-written shape that mirrors a response body — is a
+ * bug waiting for the next DTO change.
+ */
 
-export interface RequestOtpRequest {
-  phone: string;
-  role: 'client';
-}
+import type {
+  ClientReservationResponse,
+  CreateReservationDto,
+  PaymentResponse,
+  ProviderResponse,
+  PublicProviderResponse as GeneratedPublicProvider,
+  RequestOtpDto,
+  UpdateClientDto,
+  VerifyOtpDto,
+  WalletEntryResponse,
+} from '@/api/generated';
 
-export interface RequestOtpResponse {
-  expiresInSeconds: number;
-}
+// Re-exported verbatim: these already carry the names the app uses.
+export type {
+  AuthTokensResponse,
+  CancellationPolicySnapshot,
+  CancellationPreviewResponse,
+  ClientResponse,
+  ConfirmReservationResponse,
+  CreateReservationResponse,
+  DayAvailabilityResponse,
+  DisputeReservationDto,
+  NextAvailableResponse,
+  OtpRequestResponse,
+  PaymentResponse,
+  ProviderPhotoResponse,
+  PublicConfigResponse,
+  PublicPhotoResponse,
+  PublicProviderResponse,
+  PublicServiceResponse,
+  QuoteResponse,
+  ReservationDetailResponse,
+  ReservationLineItemSummary,
+  ReservationMoneyResponse,
+  SettlementRequestResponse,
+  VerifyOtpResponse,
+  VerifyPaymentDto,
+  VerifyPaymentResponse,
+  WalletBalanceResponse,
+  WalletEntryResponse,
+} from '@/api/generated';
 
-export interface VerifyOtpRequest {
-  phone: string;
-  role: 'client';
-  code: string;
-}
+// ── Aliases: the app's vocabulary for a server shape ────────────────────────
 
-export interface VerifyOtpResponse {
-  accessToken: string;
-  refreshToken: string;
-  profileComplete: boolean;
-  role: 'client';
-}
+export type RequestOtpRequest = RequestOtpDto;
+export type VerifyOtpRequest = VerifyOtpDto;
+export type UpdateClientRequest = UpdateClientDto;
+export type CreateReservationRequest = CreateReservationDto;
+export type ClientReservationItem = ClientReservationResponse;
+export type PublicService = GeneratedPublicProvider['services'][number];
+export type ProviderPhoto = GeneratedPublicProvider['photos'][number];
+
+/**
+ * Extracted from the response rather than restated, so adding a category on
+ * the server is a compile error at every exhaustive switch in this app
+ * instead of a value that silently falls through to a default.
+ */
+export type ProviderCategory = ProviderResponse['category'];
+export type ReservationStatus = ClientReservationResponse['status'];
+export type PaymentStatus = PaymentResponse['status'];
+
+// ── Shapes the server does not describe ────────────────────────────────────
 
 export interface RefreshRequest {
   refreshToken: string;
@@ -35,85 +104,14 @@ export interface LogoutRequest {
   refreshToken: string;
 }
 
-// A.2 Public
-
-export type ProviderCategory =
-  'barber' | 'tattoo_artist' | 'makeup_artist' | 'other';
-
-export interface ProviderPhoto {
-  id: string;
-  url: string;
-  sortOrder: number;
+export interface RequestOtpResponse {
+  expiresInSeconds: number;
 }
 
-export interface PublicService {
-  id: string;
-  name: string;
-  durationMin: number;
-  priceRial: number;
-}
-
-export interface PublicProviderResponse {
-  username: string;
-  displayName: string;
-  category: ProviderCategory;
-  bio: string | null;
-  address: string | null;
-  photos: ProviderPhoto[];
-  services: PublicService[];
-}
-
+/** A single free/busy window. Returned inline by the availability endpoint. */
 export interface TimeInterval {
   start: string;
   end: string;
-}
-
-export interface DayAvailabilityResponse {
-  date: string;
-  open: TimeInterval[];
-  busy: TimeInterval[];
-  free: TimeInterval[];
-}
-
-export interface NextAvailableResponse {
-  startTime: string | null;
-}
-
-// A.3 Client account
-
-export interface ClientResponse {
-  id: string;
-  phone: string;
-  name: string | null;
-  preferredLang: 'en' | 'fa';
-  createdAt: string;
-}
-
-export interface UpdateClientRequest {
-  name?: string;
-  preferredLang?: 'en' | 'fa';
-}
-
-export type ReservationStatus =
-  | 'held'
-  | 'confirmed'
-  | 'completed'
-  | 'no_show_client'
-  | 'no_show_provider'
-  | 'cancelled_client'
-  | 'cancelled_provider';
-
-export interface ClientReservationItem {
-  id: string;
-  status: ReservationStatus;
-  startTime: string;
-  endTime: string;
-  totalPriceRial: number;
-  totalDurationMin: number;
-  providerDisplayName: string;
-  providerUsername: string;
-  providerAddress: string | null;
-  providerPhone?: string;
 }
 
 export interface GetClientReservationsParams {
@@ -122,89 +120,27 @@ export interface GetClientReservationsParams {
   status?: ReservationStatus;
 }
 
-export interface ClientReservationsResponse {
-  items: ClientReservationItem[];
+/**
+ * The pagination envelope.
+ *
+ * Declared here rather than taken from `generated.ts` because the OpenAPI
+ * document describes `Paginated` as a concrete schema with
+ * `items: unknown[][]` — the codegen cannot express the generic the server
+ * actually implements. Restating it is four lines and preserves the element
+ * type; consuming the generated one would erase it at every call site, which
+ * is worse than the drift risk on a shape that has not changed in a year.
+ *
+ * The three scalar fields are asserted against the generated schema in
+ * `types.test.ts`, so a change to the envelope still fails the build.
+ */
+export interface Paginated<T> {
+  items: T[];
   total: number;
   page: number;
   limit: number;
 }
 
-// A.4 Reservations
+export type ClientReservationsResponse = Paginated<ClientReservationResponse>;
 
-export interface CreateReservationRequest {
-  providerUsername: string;
-  serviceIds: string[];
-  startTime: string;
-}
-
-export interface CreateReservationResponse {
-  id: string;
-  /** `confirmed` when the booking cost nothing — the backend confirms a free
-   *  reservation on creation, because there is no payment to wait for. */
-  status: 'held' | 'confirmed';
-  /** Null for a free booking: a confirmed reservation has no hold deadline. */
-  expiresAt: string | null;
-  totalPriceRial: number;
-  totalDurationMin: number;
-}
-
-export interface ReservationLineItem {
-  serviceId: string;
-  name: string;
-  durationMin: number;
-  priceRial: number;
-}
-
-export interface ReservationDetailResponse {
-  id: string;
-  status: ReservationStatus;
-  startTime: string;
-  endTime: string;
-  totalPriceRial: number;
-  totalDurationMin: number;
-  providerId: string;
-  providerDisplayName: string;
-  providerUsername: string;
-  providerAddress: string | null;
-  providerPhone?: string;
-  clientId: string;
-  clientName: string | null;
-  clientPhone?: string;
-  lineItems: ReservationLineItem[];
-}
-
-export interface ConfirmReservationResponse {
-  redirectUrl: string;
-}
-
-export interface DisputeReservationRequest {
-  reason: string;
-}
-
-// A.5 Payments
-
-export type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'refunded';
-
-export interface PaymentResponse {
-  id: string;
-  reservationId: string;
-  gateway: string;
-  amountRial: number;
-  status: PaymentStatus;
-  gatewayReference: string | null;
-  gatewayVerificationRef: string | null;
-  verifiedAt: string | null;
-  createdAt: string;
-}
-
-/**
- * Platform capabilities, read at boot from GET /public/config.
- *
- * Never hardcoded: "payments are off" is a temporary state, and a cached
- * build that assumed it would keep refusing paid bookings after the gateway
- * went live.
- */
-export interface PublicConfigResponse {
-  paymentsEnabled: boolean;
-  bookingFeeRial: number;
-}
+/** The client wallet's movement list. */
+export type WalletLedgerResponse = Paginated<WalletEntryResponse>;

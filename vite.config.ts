@@ -46,6 +46,37 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      /**
+       * Keep the dev galleries out of the PRODUCTION Tailwind scan.
+       *
+       * `/dev/gallery` and `/dev/system` exist to render the token system —
+       * swatches, every surface level, every button variant. Their JS is
+       * already dropped from production by a statically-false branch in
+       * App.tsx, but Tailwind scans SOURCE FILES rather than the bundle, so
+       * ~28 utility classes used nowhere else were still being emitted into
+       * the stylesheet every real user downloads (0.19 KB gzip, and growing
+       * every time someone enriched the gallery).
+       *
+       * Injected here rather than written into theme.css because `@source not`
+       * is unconditional: in the stylesheet it would also strip those classes
+       * in DEVELOPMENT, breaking the very tool the design system is reviewed
+       * with. This applies the exclusion only where it pays.
+       */
+      {
+        name: 'vaghty:exclude-dev-gallery-from-css',
+        apply: 'build' as const,
+        enforce: 'pre' as const,
+        transform(code: string, id: string) {
+          if (!id.endsWith('src/styles/theme.css')) return null;
+          return {
+            code: code.replace(
+              "@import 'tailwindcss';",
+              "@import 'tailwindcss';\n@source not \"../dev\";",
+            ),
+            map: null,
+          };
+        },
+      },
       react(),
       tailwindcss(),
       VitePWA({
@@ -140,7 +171,12 @@ export default defineConfig(({ mode }) => {
       host: true,
     },
     test: {
-      include: ['src/**/*.test.ts'],
+      // `.tsx` as well as `.ts`: most of this suite is pure-function tests on
+      // domain/ and lib/, which is the right default — but a few contracts are
+      // only observable once a component is actually rendered. The skip link is
+      // the first: whether it is the first focusable node in the document is a
+      // fact about the rendered tree, not about any function.
+      include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
       passWithNoTests: true,
     },
   };

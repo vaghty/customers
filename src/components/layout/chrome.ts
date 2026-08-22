@@ -27,9 +27,22 @@ const FOCUSED: Chrome = {
   share: false,
 };
 
+/**
+ * Routes whose chrome cannot be inferred from their shape.
+ *
+ * Everything one segment deep and unlisted is treated as a provider page, so
+ * any new two-segment route needs an entry here or it falls through to
+ * FOCUSED — which is usually right, and is why only the SITE ones are listed.
+ */
 const STATIC_ROUTES: Record<string, Chrome> = {
   '/': SITE,
   '/profile': SITE,
+  // Prose and settings keep the full chrome: they are places a client arrives
+  // from a footer link mid-task and needs a way back out of.
+  '/settings': SITE,
+  '/help': SITE,
+  '/terms': SITE,
+  '/privacy': SITE,
   '/login': FOCUSED,
   '/payment/success': FOCUSED,
   '/payment/failure': FOCUSED,
@@ -48,5 +61,12 @@ export function chromeForPath(path: string): Chrome {
   if (preset) return preset;
 
   const segments = normalized.split('/').filter(Boolean);
+
+  // A reservation detail page is part of the account area, so it keeps the
+  // site chrome — a client who lands there from a notification needs the nav
+  // to get anywhere else. `/settle/:id` deliberately does not: it is a single
+  // priced action, and nothing should compete with it.
+  if (segments[0] === 'reservations' && segments.length === 2) return SITE;
+
   return segments.length === 1 ? { ...FOCUSED, share: true } : FOCUSED;
 }
