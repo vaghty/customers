@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { ApiError } from '@/api/errors';
 import { confirmReservation, createHold, releaseHold } from '@/api/reservations';
+import { clearReferral, referralTokenFor } from '@/features/booking/referral';
 import type { PublicService } from '@/api/types';
 import { selectionRowSpan } from '@/domain/availability';
 import type { BookingAction, BookingState } from '@/features/provider-profile/bookingMachine';
@@ -67,6 +68,7 @@ export function useHoldLifecycle({
     if (!selection || selection.date !== date || !selectedStartTime) return;
 
     dispatch({ type: 'holdRequested' });
+    const referralToken = referralTokenFor(username);
     try {
       const res = await createHold({
         providerUsername: username,
@@ -82,7 +84,20 @@ export function useHoldLifecycle({
         // thing to the server, but omitting it keeps the request honest about
         // what the client actually requested.
         ...(useWalletCredit ? { useWalletCredit: true } : {}),
+        // The provider's own link, if the client arrived through one. Read at
+        // send time rather than captured into state on mount: on iOS the
+        // gateway hand-off can reload this page between arrival and booking,
+        // and a token held only in React state would not survive it. Scoped
+        // to this username, so a link followed to one salon never rides along
+        // on a booking with another.
+        ...(referralToken !== null ? { deeplinkToken: referralToken } : {}),
       });
+
+      // The reservation now carries whatever attribution the server decided,
+      // so the token has done its job. Cleared here rather than on the
+      // success screen: a client who books twice in one tab followed the link
+      // once, and only the arrival it brought is the provider's to claim.
+      clearReferral();
 
       if (res.status === 'confirmed') {
         // Nothing left to pay, so the backend confirmed it on creation —

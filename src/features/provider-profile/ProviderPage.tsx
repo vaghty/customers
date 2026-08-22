@@ -16,6 +16,7 @@ import { pageTitle, useHead } from '@/lib/useHead';
 import { assetUrl } from '@/lib/env';
 import { useQuote } from '@/features/booking/useQuote';
 import * as pendingReservation from '@/features/booking/pendingReservation';
+import { captureReferral } from '@/features/booking/referral';
 import { DayNav } from '@/features/provider-profile/DayNav';
 import { DepositCard } from '@/features/provider-profile/DepositCard';
 import { useWalletBalance } from '@/features/booking/useWalletBalance';
@@ -215,6 +216,14 @@ export default function ProviderPage({ params }: ProviderPageProps) {
   // after the browser returns from the gateway redirect with no page state left.
   useEffect(() => {
     pendingReservation.saveProviderUsername(username);
+  }, [username]);
+
+  // `?ref=` is the provider's own 0%-commission link. Captured here — the one
+  // page every shared link lands on — and read again at the moment the hold
+  // is created, because the OTP sheet and the gateway redirect sit in
+  // between and neither preserves component state.
+  useEffect(() => {
+    captureReferral(username);
   }, [username]);
 
   // Top of the funnel. Keyed on username rather than on the profile response,
