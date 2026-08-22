@@ -23,6 +23,7 @@ import { useWalletBalance } from '@/features/booking/useWalletBalance';
 import { WalletPayOption } from '@/features/booking/WalletPayOption';
 import { ReviewList } from '@/features/reviews/ReviewList';
 import { Gallery } from '@/features/provider-profile/Gallery';
+import { toToman } from '@/domain/money';
 import { HourGrid } from '@/features/provider-profile/HourGrid';
 import { JumpButton } from '@/features/provider-profile/JumpButton';
 import { Legend } from '@/features/provider-profile/Legend';
@@ -203,7 +204,9 @@ export default function ProviderPage({ params }: ProviderPageProps) {
         makesOffer: data.services.map((service) => ({
           '@type': 'Offer',
           itemOffered: { '@type': 'Service', name: service.name },
-          price: service.priceRial / 10, // Rial → Toman, the quoted unit
+          // Rial → Toman through the single converter, so an analytics
+          // price can never disagree with the price on screen.
+          price: toToman(service.priceRial),
           priceCurrency: 'IRR',
         })),
       },

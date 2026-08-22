@@ -1,3 +1,5 @@
+import { numberToPersianWords } from '@/domain/numberWords';
+
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const ARABIC_INDIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
@@ -18,9 +20,44 @@ export function toLatinDigits(value: string): string {
   });
 }
 
-/** The only place Rial→Toman division (÷10) happens in the codebase. */
+/**
+ * The ONE place Rial→Toman division (÷10) happens in this app.
+ *
+ * That claim used to sit on `formatToman` and was not true: `DepositChooser`
+ * rounded with `rial / 10 * 10` and `ProviderPage` divided again to report an
+ * analytics price. Three sites, each correct in isolation, is exactly the
+ * shape risk 2 in the plan's register describes — a 10× error on real money,
+ * rated critical, whose stated mitigation is a single conversion per app.
+ * They now all come through here.
+ */
+export function toToman(rial: number): number {
+  return Math.floor(rial / 10);
+}
+
+/** Toman → Rial, for a value the client entered in Toman. The inverse of
+ *  `toToman`, in the same module, so the pair cannot drift apart. */
+export function fromToman(toman: number): number {
+  return Math.round(toman) * 10;
+}
+
 export function formatToman(rial: number): string {
-  return `${new Intl.NumberFormat('fa-IR').format(Math.floor(rial / 10))} تومان`;
+  return `${new Intl.NumberFormat('fa-IR').format(toToman(rial))} تومان`;
+}
+
+/**
+ * The amount spelled out, e.g. «دویست و پنجاه هزار تومان».
+ *
+ * Shown under a custom deposit the client typed. Digits alone hide an extra
+ * zero; words do not, and this is the one screen where the client chooses the
+ * number themselves rather than accepting one the server computed.
+ *
+ * Free is stated outright rather than as «صفر تومان», which reads like a
+ * missing value instead of a deliberate one.
+ */
+export function tomanInWords(rial: number): string {
+  const toman = toToman(rial);
+  if (toman === 0) return 'رایگان';
+  return `${numberToPersianWords(toman)} تومان`;
 }
 
 export function formatDuration(min: number): string {

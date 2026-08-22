@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { QuoteResponse } from '@/api/types';
-import { faDigits, formatToman } from '@/domain/money';
+import {
+  faDigits,
+  formatToman,
+  fromToman,
+  toLatinDigits,
+  toToman,
+  tomanInWords,
+} from '@/domain/money';
 import { strings } from '@/lib/strings';
+import { cx, Field, Input } from '@/ui';
 
 interface DepositChooserProps {
   quote: QuoteResponse;
@@ -15,33 +23,37 @@ function bpLabel(bp: number): string {
   return `${faDigits(Math.round(bp / 100))}٪`;
 }
 
-/**
- * Rounds to a whole Toman so the slider can never produce a Rial amount whose
- * last digit is invisible to the user. Everything the client sees is Toman;
- * a deposit of 1,500,003 Rial displays as 150,000 Toman and then fails to
- * match the total, which reads as a bug in the arithmetic.
- */
-function snapToToman(rial: number): number {
-  return Math.round(rial / 10) * 10;
-}
+/** The presets the plan specifies, as basis points of the service price. */
+const PRESET_BP = [3000, 5000, 10000] as const;
+
+type Mode = 'preset' | 'custom';
 
 /**
  * Lets the client choose how much of the service price to pay now, between
  * the provider's floor and the full price.
  *
- * ── WHY THIS EXISTS ───────────────────────────────────────────────────────
+ * ── WHY PRESETS AND NOT ONLY A SLIDER ─────────────────────────────────────
  *
- * The deposit floor is the minimum the provider will accept. A client may pay
- * more, and the reason they would is the part that has to be on screen: the
- * cancellation penalty is computed on the FLOOR, never on what was actually
- * deposited, so paying more is never punished — and it raises the client's
- * credibility, which lowers the floor asked of them at every provider on the
- * platform. That is a real incentive with no cash cost to anyone, and it is
- * invisible unless the UI says it.
+ * This shipped first as a bare slider. A slider is the wrong primary control
+ * here for a reason that only shows up on a phone: the three amounts anyone
+ * actually wants — the floor, half, all of it — are three exact values, and
+ * hitting an exact value by dragging a thumb across a 340px track is a game,
+ * not a choice. The presets are the choice; the slider survives underneath as
+ * the way to express something that is not one of them.
+ *
+ * ── WHY THE CUSTOM AMOUNT IS READ BACK IN WORDS ───────────────────────────
+ *
+ * Every other number on this flow is computed by the server and rendered.
+ * This is the one the client types, and «۲۵۰۰۰۰۰» and «۲۵۰۰۰۰» are the same
+ * shape at a glance. Spelling it out gives a second, structurally different
+ * reading of the same value, so an extra zero is visible before the client is
+ * charged for it. The same rule already governs the providers app, where it
+ * guards a price being set; it applies at least as strongly on the side where
+ * money actually leaves someone's account.
  *
  * ── WHY THE NUMBERS COME FROM THE SERVER ──────────────────────────────────
  *
- * The component never computes a fee. It moves a slider and shows what
+ * The component never computes a fee. It picks an amount and shows what
  * `GET /public/providers/:username/quote` says that costs. The floor is
  * blended across a multi-service basket, the guarantee fee is capped, and
  * both rules live in the pricing engine — a second implementation here would
@@ -52,31 +64,30 @@ export function DepositChooser({
   onChange,
   disabled = false,
 }: DepositChooserProps) {
-  // Where the thumb is, and what the server was last asked to price. Both are
-  // state rather than one being a ref: the debounce below reads `sent` during
-  // render-adjacent work, and a ref read during render is not safe under
-  // concurrent rendering.
   const [value, setValue] = useState(quote.depositRial);
   const [sent, setSent] = useState(quote.depositRial);
   const [seenQuote, setSeenQuote] = useState(quote);
+  const [mode, setMode] = useState<Mode>('preset');
+  /** What is in the custom box, in TOMAN, as typed. Kept as a string so a
+   *  half-deleted entry does not snap to a number mid-edit. */
+  const [customText, setCustomText] = useState('');
 
   // Adjusting state during render rather than in an effect — the documented
   // pattern for "a prop changed and local state derived from it is now
-  // wrong". In an effect this would paint one frame with the thumb in a
+  // wrong". In an effect this would paint one frame with the amount in a
   // position whose price is not the one shown beneath it.
   if (seenQuote !== quote) {
     setSeenQuote(quote);
-    // The server clamped the request into the allowed band, so snap the thumb
-    // to where it actually landed.
     if (quote.depositClamped) {
       setValue(quote.depositRial);
       setSent(quote.depositRial);
+      if (mode === 'custom') setCustomText(String(toToman(quote.depositRial)));
     }
   }
 
-  // Re-price at most once every 250ms while dragging. Without this a drag
-  // across the track fires ~60 requests, and the last response to arrive is
-  // not necessarily the last one asked for.
+  // Re-price at most once every 250ms while the amount is moving. Without
+  // this a drag across the track fires ~60 requests, and the last response to
+  // arrive is not necessarily the last one asked for.
   useEffect(() => {
     if (value === sent) return;
     const timer = setTimeout(() => {
@@ -94,32 +105,149 @@ export function DepositChooser({
     [quote.floorReason, quote.depositFloorBp],
   );
 
+  /**
+   * A preset is offered only when it lands inside the allowed band. A ۳۰٪
+   * button that silently produces ۵۰٪ because the floor is higher is worse
+   * than no button: the client believes they chose the smaller amount.
+   */
+  const presets = useMemo(
+    () =>
+      PRESET_BP.map((bp) => ({
+        bp,
+        // Rounded to a whole Toman so the amount the button produces is the
+        // amount the button shows.
+        rial: fromToman(toToman((quote.totalPriceRial * bp) / 10000)),
+      })).filter(
+        (preset) =>
+          preset.rial >= quote.minDepositRial &&
+          preset.rial <= quote.maxDepositRial,
+      ),
+    [quote.totalPriceRial, quote.minDepositRial, quote.maxDepositRial],
+  );
+
   // Nothing to choose: the floor already is the full price, either because the
   // provider asks for 100% or because credibility has pushed this client there.
   if (quote.minDepositRial >= quote.maxDepositRial) {
     return <p className="vg-field__hint">{floorNote}</p>;
   }
 
+  const customRial = customText.trim() === '' ? null : fromToman(Number(toLatinDigits(customText)));
+  const customError =
+    customRial === null || Number.isNaN(customRial)
+      ? null
+      : customRial < quote.minDepositRial
+        ? strings.money.depositCustomBelowFloor(formatToman(quote.minDepositRial))
+        : customRial > quote.maxDepositRial
+          ? strings.money.depositCustomAboveTotal(formatToman(quote.maxDepositRial))
+          : null;
+
+  function chooseCustom(text: string) {
+    setCustomText(text);
+    const rial = text.trim() === '' ? null : fromToman(Number(toLatinDigits(text)));
+    if (rial === null || Number.isNaN(rial)) return;
+    // Only re-price once the typed amount is actually payable. Sending an
+    // out-of-band value would have the server clamp it and snap the box to
+    // something the client did not type, mid-keystroke.
+    if (rial < quote.minDepositRial || rial > quote.maxDepositRial) return;
+    setValue(rial);
+  }
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <label
-          className="vg-field__label"
-          htmlFor="deposit-amount"
-        >
+        <span className="vg-field__label">
           {strings.money.depositChooserTitle}
-        </label>
-        <output
-          htmlFor="deposit-amount"
-          className="text-(length:--text-md) font-bold text-text [font-variant-numeric:tabular-nums]"
-        >
+        </span>
+        <output className="text-(length:--text-md) font-bold text-text [font-variant-numeric:tabular-nums]">
           {formatToman(value)}
         </output>
       </div>
 
+      {/* A radiogroup, not a row of buttons: the options are mutually
+          exclusive and arrow keys should move between them. */}
+      <div
+        role="radiogroup"
+        aria-label={strings.money.depositPresetsLabel}
+        className="flex flex-wrap gap-2"
+      >
+        {presets.map((preset) => {
+          const selected = mode === 'preset' && value === preset.rial;
+          return (
+            <button
+              key={preset.bp}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={disabled}
+              onClick={() => {
+                setMode('preset');
+                setValue(preset.rial);
+              }}
+              className={cx(
+                'vg-chip',
+                selected &&
+                  'border-(--color-accent) bg-(--color-accent-wash) font-bold text-(--color-text)',
+              )}
+            >
+              {/* Percentage AND amount: the percentage is what the client is
+                  choosing, the amount is what they will be charged, and
+                  neither alone answers "how much is this". */}
+              {strings.money.depositPresetLabel(bpLabel(preset.bp))} ·{' '}
+              {formatToman(preset.rial)}
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === 'custom'}
+          disabled={disabled}
+          onClick={() => {
+            setMode('custom');
+            setCustomText(String(toToman(value)));
+          }}
+          className={cx(
+            'vg-chip',
+            mode === 'custom' &&
+              'border-(--color-accent) bg-(--color-accent-wash) font-bold text-(--color-text)',
+          )}
+        >
+          {strings.money.depositPresetCustom}
+        </button>
+      </div>
+
+      {mode === 'custom' && (
+        <Field
+          label={strings.money.depositCustomLabel}
+          error={customError ?? undefined}
+          // The words are the point of this field, so they are the hint
+          // rather than an aside — and they update as the client types.
+          hint={
+            customRial !== null && !Number.isNaN(customRial)
+              ? strings.money.depositCustomInWords(tomanInWords(customRial))
+              : undefined
+          }
+        >
+          {(fieldProps) => (
+            <Input
+              {...fieldProps}
+              // `inputMode` rather than `type="number"`: a number input
+              // silently discards Persian digits, which is what an Iranian
+              // keyboard produces.
+              inputMode="numeric"
+              dir="ltr"
+              value={customText}
+              disabled={disabled}
+              onChange={(event) => chooseCustom(event.target.value)}
+            />
+          )}
+        </Field>
+      )}
+
       <input
-        id="deposit-amount"
         type="range"
+        aria-label={strings.money.depositChooserTitle}
         className="vg-range"
         min={quote.minDepositRial}
         max={quote.maxDepositRial}
@@ -129,20 +257,22 @@ export function DepositChooser({
         step={10}
         value={value}
         disabled={disabled}
-        onChange={(event) => setValue(snapToToman(Number(event.target.value)))}
+        onChange={(event) => {
+          setMode('preset');
+          setValue(fromToman(toToman(Number(event.target.value))));
+        }}
         aria-valuetext={formatToman(value)}
       />
 
-      {/* The two ends of the track are named and tappable, so a client who
-          wants the minimum or the full price does not have to drag a thumb
-          to a pixel — which on a phone is the difference between the feature
-          being usable and being decorative. */}
       <div className="flex justify-between text-(length:--text-2xs) text-text-faint">
         <button
           type="button"
           className="underline-offset-2 hover:underline"
           disabled={disabled}
-          onClick={() => setValue(quote.minDepositRial)}
+          onClick={() => {
+            setMode('preset');
+            setValue(quote.minDepositRial);
+          }}
         >
           {strings.money.depositMin} · {formatToman(quote.minDepositRial)}
         </button>
@@ -150,7 +280,10 @@ export function DepositChooser({
           type="button"
           className="underline-offset-2 hover:underline"
           disabled={disabled}
-          onClick={() => setValue(quote.maxDepositRial)}
+          onClick={() => {
+            setMode('preset');
+            setValue(quote.maxDepositRial);
+          }}
         >
           {strings.money.depositFull} · {formatToman(quote.maxDepositRial)}
         </button>

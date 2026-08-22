@@ -218,6 +218,16 @@ export const strings = {
       'حداقل مبلغ را ارائه‌دهنده تعیین می‌کند. پرداخت بیشتر، اعتبار شما را در وقتی بالا می‌برد و در رزروهای بعدی حداقل کمتری از شما خواسته می‌شود.',
     depositMin: 'حداقل',
     depositFull: 'کل مبلغ',
+    depositPresetLabel: (rate: string) => rate,
+    depositPresetCustom: 'مبلغ دلخواه',
+    depositCustomLabel: 'مبلغ موردنظر شما (تومان)',
+    // Read back to the client in words. Digits alone hide an extra zero, and
+    // this is the only amount on the whole flow that the client types rather
+    // than accepts.
+    depositCustomInWords: (words: string) => words,
+    depositCustomBelowFloor: (min: string) => `حداقل مبلغ مجاز ${min} است.`,
+    depositCustomAboveTotal: (max: string) => `بیشتر از ${max} نمی‌توانید بپردازید.`,
+    depositPresetsLabel: 'انتخاب مبلغ پیش‌پرداخت',
     depositClampedNote: 'مبلغ به نزدیک‌ترین مقدار مجاز تنظیم شد.',
     depositFloorByProvider: (rate: string) =>
       `این ارائه‌دهنده حداقل ${rate} از مبلغ خدمت را به‌عنوان ودیعه می‌خواهد.`,
