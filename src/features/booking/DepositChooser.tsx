@@ -97,13 +97,36 @@ export function DepositChooser({
     return () => clearTimeout(timer);
   }, [value, sent, onChange]);
 
-  const floorNote = useMemo(
-    () =>
-      quote.floorReason === 'service'
-        ? strings.money.depositFloorByProvider(bpLabel(quote.depositFloorBp))
-        : strings.money.depositFloorByPlatform(bpLabel(quote.depositFloorBp)),
-    [quote.floorReason, quote.depositFloorBp],
-  );
+  /**
+   * Whose rule set the floor, in that rule's own words.
+   *
+   * Exhaustive on purpose rather than `service ? … : platform`. When
+   * `credibility` was added to the contract, the two-branch version quietly
+   * routed it to the platform sentence — «حداقل ودیعه در وقتی ۱۰۰٪ است» —
+   * which tells this client the platform charges everyone that, and they
+   * find out it is false the moment a friend books the same service.
+   *
+   * The rate shown is `depositFloorBp`, the EFFECTIVE floor, which is what
+   * the band above is built from. It is not re-derived here: which rule won
+   * is the server's answer, not an inference from comparing numbers.
+   */
+  const floorNote = useMemo(() => {
+    switch (quote.floorReason) {
+      case 'service':
+        return strings.money.depositFloorByProvider(
+          bpLabel(quote.depositFloorBp),
+        );
+      case 'credibility':
+        return strings.money.depositFloorByCredibility(
+          bpLabel(quote.depositFloorBp),
+        );
+      case 'platform':
+      default:
+        return strings.money.depositFloorByPlatform(
+          bpLabel(quote.depositFloorBp),
+        );
+    }
+  }, [quote.floorReason, quote.depositFloorBp]);
 
   /**
    * A preset is offered only when it lands inside the allowed band. A ۳۰٪

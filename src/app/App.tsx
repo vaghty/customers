@@ -5,7 +5,12 @@ import { BrandLoader } from '@/components/BrandLoader';
 import { Layout } from '@/components/layout/Layout';
 import { NotFound } from '@/app/NotFound';
 
-const LandingPage = lazy(() => import('@/features/landing/LandingPage'));
+// `/` is the discovery feed, not a marketing page — see HomePage's own
+// comment for why the landing page that used to live here was deleted rather
+// than moved. Lazy like every other route: it is the most common entry point,
+// but arriving cold means the chunk downloads in parallel with the API calls
+// the page blocks on anyway.
+const HomePage = lazy(() => import('@/features/home/HomePage'));
 // Lazy like every other route. It was eager on the theory that the provider
 // page is the app's most common entry point and should not wait on a second
 // round-trip — but "most common entry point" means arriving cold from a
@@ -75,7 +80,7 @@ export function App() {
       <ErrorBoundary resetKey={path} inline>
         <Suspense fallback={<RouteFallback />}>
           <Switch>
-            <Route path="/" component={LandingPage} />
+            <Route path="/" component={HomePage} />
             <Route path="/login" component={LoginPage} />
             <Route path="/profile" component={ProfilePage} />
           <Route path="/reservations/:id" component={ReservationDetailPage} />

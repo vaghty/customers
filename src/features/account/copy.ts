@@ -103,4 +103,41 @@ export const accountCopy = {
   groupUpcoming: 'نوبت‌های پیش رو',
   groupPast: 'گذشته',
   groupUpcomingCount: (n: string) => `${n} نوبت پیش رو`,
+
+  /* ── Credibility ──────────────────────────────────────────────────────
+     A raised deposit floor is the only thing on this platform that silently
+     changes what one person pays versus another. Saying why, and saying when
+     it ends, is what makes it a rule instead of a penalty nobody explained. */
+  credibilityTitle: 'اعتبار رزرو شما',
+  credibilityTier: {
+    new: 'تازه‌وارد',
+    good: 'خوش‌حساب',
+    watch: 'زیر نظر',
+    restricted: 'پیش‌پرداخت کامل',
+    suspended: 'معلق',
+  } as Record<string, string>,
+
+  credibilityCleanTitle: 'سابقه‌ی شما بدون اشکال است',
+  credibilityCleanBody:
+    'تا وقتی در نوبت‌هایتان حاضر شوید، حداقل ودیعه‌ی شما همان چیزی است که ارائه‌دهنده تعیین می‌کند.',
+
+  credibilityNoShows: (n: string) => `${n} بار عدم حضور`,
+  credibilityLateCancels: (n: string) => `${n} بار لغو دیرهنگام`,
+  credibilityCompleted: (n: string) => `${n} نوبت انجام‌شده`,
+  credibilityWindow: (days: string) =>
+    `فقط ${days} روز گذشته شمرده می‌شود.`,
+
+  credibilityFloorRaised: (rate: string) =>
+    `حداقل ودیعه‌ی شما در همه‌ی سالن‌ها ${rate} از مبلغ خدمت است.`,
+  credibilityNoFloor: 'حداقل ودیعه‌ی ویژه‌ای برای شما اعمال نمی‌شود.',
+
+  // The date is the point. Without it the client has no way to know the
+  // higher floor is temporary, and every one of them assumes it is not.
+  credibilityRestoresAt: (date: string) =>
+    `اگر عدم حضور تازه‌ای ثبت نشود، در ${date} این محدودیت برداشته می‌شود.`,
+  credibilityOneMoreStrike: (n: string) =>
+    `با ${n} بار عدم حضور دیگر، در همه‌ی سالن‌ها باید کل مبلغ را از پیش بپردازید.`,
+
+  credibilitySuspended:
+    'حساب شما فعلاً نمی‌تواند نوبت رزرو کند. برای بررسی با پشتیبانی تماس بگیرید.',
 } as const;

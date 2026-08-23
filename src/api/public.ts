@@ -58,6 +58,18 @@ export function getNextAvailable(
  *
  * `depositRial` is optional; omitting it prices the basket at the floor, which
  * is the minimum the provider will accept.
+ *
+ * ── WHY THIS PUBLIC ENDPOINT IS CALLED WITH `auth: true` ──────────────────
+ *
+ * The route is unauthenticated and stays reachable without a token. But a
+ * signed-in client's own credibility floor can be HIGHER than the provider's,
+ * and the hold rejects a deposit below it — so an anonymous quote handed to a
+ * penalised client offers them a band the booking will refuse, with an error
+ * naming the service rather than the real cause. Sending the token lets the
+ * server price against the caller's own record and say so in `floorReason`.
+ *
+ * `auth: true` attaches the token only when one exists, so an anonymous
+ * visitor is unaffected and browsing still works signed out.
  */
 export function getQuote(
   username: string,
@@ -74,6 +86,6 @@ export function getQuote(
 
   return request<QuoteResponse>(
     `/public/providers/${encodeURIComponent(username)}/quote?${query.toString()}`,
-    { signal: options?.signal },
+    { auth: true, signal: options?.signal },
   );
 }

@@ -29,6 +29,8 @@
  */
 
 import type {
+  SearchResultResponse,
+  VerticalResponse,
   ClientReservationResponse,
   CreateReservationDto,
   PaymentResponse,
@@ -46,6 +48,9 @@ export type {
   CancellationPolicySnapshot,
   CancellationPreviewResponse,
   ClientResponse,
+  CredibilityResponse,
+  SearchResultResponse,
+  VerticalResponse,
   ConfirmReservationResponse,
   CreateReservationResponse,
   DayAvailabilityResponse,
@@ -144,3 +149,28 @@ export type ClientReservationsResponse = Paginated<ClientReservationResponse>;
 
 /** The client wallet's movement list. */
 export type WalletLedgerResponse = Paginated<WalletEntryResponse>;
+
+// ── Discovery ──────────────────────────────────────────────────────────────
+
+export type Vertical = VerticalResponse;
+export type SearchResult = SearchResultResponse;
+export type SearchResults = Paginated<SearchResultResponse>;
+
+/**
+ * Query bag for `GET /public/search`. Hand-written because the server does
+ * not describe query parameters as schemas — the response above is generated.
+ *
+ * `lat`/`lng`/`radiusKm` are deliberately absent. The endpoint accepts them,
+ * but nothing in this app asks for the browser's location yet, and adding the
+ * fields before the permission prompt exists would invite a caller to send a
+ * lone latitude — which the server rejects as a validation error, because a
+ * coordinate is a pair or it is nothing.
+ */
+export interface SearchParams {
+  q?: string;
+  vertical?: string;
+  city?: string;
+  sort?: 'relevance' | 'distance' | 'rating' | 'newest';
+  page?: number;
+  limit?: number;
+}

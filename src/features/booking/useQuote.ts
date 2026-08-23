@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { getQuote } from '@/api/public';
 import { useResource } from '@/application/resource';
 import type { QuoteResponse } from '@/api/types';
+import { useSession } from '@/auth/session';
 
 interface UseQuoteResult {
   quote: QuoteResponse | null;
@@ -33,6 +34,16 @@ interface UseQuoteResult {
  * stale between one second and the next. A provider changing a service price
  * mid-session is caught by the hold, which re-prices server-side and is the
  * only figure that is ever charged.
+ *
+ * ── WHY THE CACHE KEY CARRIES THE CLIENT'S ID ─────────────────────────────
+ *
+ * The quote is now priced against the caller's own credibility floor when
+ * they are signed in. Two different people therefore get two different
+ * answers for the same basket, and the same person gets a different answer
+ * before and after signing in — which is exactly what happens mid-booking,
+ * because the app lets someone pick a slot first and authenticate at
+ * checkout. Without the id in the key, the anonymous quote stays cached and
+ * the sheet keeps offering a band the hold will refuse.
  */
 export function useQuote(
   username: string,
@@ -40,13 +51,14 @@ export function useQuote(
   enabled: boolean,
 ): UseQuoteResult {
   const [depositRial, setDepositRial] = useState<number | null>(null);
+  const { client } = useSession();
 
   // Sorted so picking A then B and picking B then A share one cache entry —
   // it is the same basket and the server prices it identically.
   const basket = [...serviceIds].sort().join(',');
   const key =
     enabled && basket
-      ? `/quote/${username}/${basket}/${depositRial ?? 'floor'}`
+      ? `/quote/${username}/${basket}/${depositRial ?? 'floor'}/${client?.id ?? 'anon'}`
       : null;
 
   const { data, error, isLoading } = useResource<QuoteResponse>(

@@ -6,6 +6,7 @@ import { formatPhone } from '@/domain/money';
 import { strings } from '@/lib/strings';
 import { pageTitle, useHead } from '@/lib/useHead';
 import { accountCopy } from '@/features/account/copy';
+import { CredibilityPanel } from '@/features/account/CredibilityPanel';
 import { NameEditor } from '@/features/account/NameEditor';
 import { ReservationList } from '@/features/account/ReservationList';
 import { WalletPanel } from '@/features/account/WalletPanel';
@@ -85,6 +86,7 @@ export default function ProfilePage() {
       />
 
       {tab === 'account' ? (
+        <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-4">
           <NameEditor client={client} onUpdated={session.updateClient} />
 
@@ -104,6 +106,12 @@ export default function ProfilePage() {
             {accountCopy.logout}
           </Button>
         </Card>
+
+        {/* Under the account details rather than above them: most clients
+            have a clean record and the panel then says so in one line, which
+            is reassurance, not the reason they opened this screen. */}
+        <CredibilityPanel />
+        </div>
       ) : tab === 'reservations' ? (
         <ReservationList />
       ) : (

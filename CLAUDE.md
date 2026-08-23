@@ -31,7 +31,16 @@ replacement.
   to a charge nobody has named.
 - **`fetch` appears only in `src/api/`.**
 - **Performance budget:** provider-route JS ≤ 85 KB gzip, CSS ≤ 15 KB gzip. Check the
-  `yarn build` output after touching the main route.
+  `yarn build` output after touching the main route. CSS has historically run within
+  0.2 KB of its ceiling — treat it as a hard gate, not a guideline.
+- **`/` is the discovery feed, not a landing page.** The marketing site is
+  `inotex/landing/` and it addresses clients, providers and investors. A second
+  marketing page inside the booking app is a duplicate that drifts, and it spends the
+  app's most valuable route on copy the visitor has already read to get here. The
+  home feed carries the sign-in and provider-signup links that used to live on it.
+- **A sponsored search result carries a visible «تبلیغ» label.** Non-negotiable —
+  `sponsored` is on every `SearchResultResponse` and the ordering is the product. The
+  one-in-five density cap is enforced server-side; the app never decides how many.
 
 ## PWA invariants — do not violate
 
@@ -86,7 +95,7 @@ src/
 ├── components/ # this app's own components (Sheet, Toast, Lightbox, chrome)
 ├── domain/     # pure logic; imports nothing from api/ (ESLint-enforced)
 ├── application/# resource cache (SWR + dedupe), in-memory only
-├── features/   # provider-profile · booking · auth · account · landing
+├── features/   # home (discovery feed) · provider-profile · booking · auth · account
 ├── lib/        # strings.ts, theme.ts, usePolling.ts, env.ts
 └── styles/     # theme.css (this app's tokens) + GENERATED system.css / brand.css
 ```

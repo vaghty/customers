@@ -101,4 +101,63 @@ describe('DepositChooser', () => {
     render(<DepositChooser quote={quote()} onChange={vi.fn()} />);
     expect(screen.getByText(/اعتبار شما/)).toBeTruthy();
   });
+
+  /**
+   * Whose rule raised the floor, in that rule's own words.
+   *
+   * The attribution used to be `service ? … : platform`, so when
+   * `credibility` joined the contract it silently took the platform branch
+   * and told a penalised client that Vaghty charges everyone 100%. That is
+   * false, it is the kind of false a client discovers the first time a friend
+   * books the same service, and no type flagged it — a two-branch ternary
+   * accepts a third value without complaint.
+   */
+  describe('floor attribution', () => {
+    const noteFor = (floorReason: QuoteResponse['floorReason']) => {
+      // A floor equal to the total collapses the chooser to the note alone,
+      // which is the state a restricted client actually sees.
+      render(
+        <DepositChooser
+          quote={quote({
+            floorReason,
+            depositFloorBp: 10_000,
+            minDepositRial: 10_000_000,
+            depositRial: 10_000_000,
+          })}
+          onChange={vi.fn()}
+        />,
+      );
+      return document.body.textContent ?? '';
+    };
+
+    it('names the salon when the salon set it', () => {
+      expect(noteFor('service')).toMatch('این ارائه‌دهنده');
+    });
+
+    it('names the platform when the platform minimum set it', () => {
+      expect(noteFor('platform')).toMatch('حداقل ودیعه در وقتی');
+    });
+
+    it("names the client's own history when that set it", () => {
+      const text = noteFor('credibility');
+      expect(text).toMatch('سابقه‌ی عدم حضور');
+      // And specifically NOT the sentence that would blame the salon or
+      // imply this is what everyone pays.
+      expect(text).not.toMatch('این ارائه‌دهنده');
+      expect(text).not.toMatch('حداقل ودیعه در وقتی');
+    });
+
+    it('gives the three reasons three different sentences', () => {
+      // The regression was two of them collapsing into one. Asserting the
+      // set is distinct catches that however the copy is later reworded.
+      const notes = new Set(
+        (['service', 'platform', 'credibility'] as const).map((reason) => {
+          const text = noteFor(reason);
+          cleanup();
+          return text;
+        }),
+      );
+      expect(notes.size).toBe(3);
+    });
+  });
 });

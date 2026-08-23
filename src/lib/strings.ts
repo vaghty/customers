@@ -233,6 +233,12 @@ export const strings = {
       `این ارائه‌دهنده حداقل ${rate} از مبلغ خدمت را به‌عنوان ودیعه می‌خواهد.`,
     depositFloorByPlatform: (rate: string) =>
       `حداقل ودیعه در وقتی ${rate} از مبلغ خدمت است.`,
+    // Says whose rule raised it, and does not hide behind the passive voice.
+    // The alternative — the generic platform sentence — tells this client the
+    // platform charges everyone this much, which is false and which they will
+    // discover the moment a friend books the same service for less.
+    depositFloorByCredibility: (rate: string) =>
+      `به دلیل سابقه‌ی عدم حضور در نوبت‌های قبلی، حداقل ودیعه‌ی شما ${rate} از مبلغ خدمت است.`,
     quoteFailed: 'محاسبه‌ی مبلغ ممکن نشد. دوباره تلاش کنید.',
 
     /* Cancellation, priced. Never a bare "are you sure?" — the tier decides

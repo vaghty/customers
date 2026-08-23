@@ -37,6 +37,24 @@ export function jalaliDayLabel(date: string, now: Date = new Date()): string {
   return `${weekday} · ${dayMonth}`;
 }
 
+/**
+ * Jalali day, month and YEAR — for a date far enough out that the year is
+ * not obvious.
+ *
+ * `jalaliDayLabel` above deliberately omits the year because it labels the
+ * next few days of a booking calendar, where «۵ آذر ۱۴۰۵» is noise. A
+ * credibility strike ages out up to 90 days ahead and can cross Nowruz, so
+ * there the year is the difference between a date and a guess.
+ */
+export function jalaliFullDate(date: string): string {
+  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    timeZone: TEHRAN_TZ,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(tehranDayStart(date));
+}
+
 /** HH:mm in Tehran time, Persian digits. */
 export function tehranTimeLabel(d: Date): string {
   return new Intl.DateTimeFormat('fa-IR', {
