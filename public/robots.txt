@@ -1,0 +1,42 @@
+# online.vaghty.com — the customers booking app.
+#
+# Indexable, deliberately. The `/:username` provider pages are the platform's
+# ranking asset and the reason this host exists: marketplaces win Persian local
+# search on business pages, not on a marketing homepage. The apex
+# (vaghty.com) is the marketing site and 301s /:username here, so the link
+# equity of every link already shared follows the page to this host.
+#
+# Everything disallowed below is either behind a login or meaningless without
+# session state. None of it is access control — it is all behind a JWT — this
+# only keeps pages out of results that would be useless or confusing there.
+
+User-agent: *
+
+# Signed-in surfaces. A crawler sees an empty shell; a searcher who lands here
+# from a result sees a login redirect.
+Disallow: /profile
+Disallow: /settings
+Disallow: /reservations/
+Disallow: /settle/
+
+# Payment-gateway return routes. These carry one-time references in their query
+# strings and mean nothing outside the checkout they belong to.
+Disallow: /payment/
+
+# Design-system galleries, dropped from production builds but disallowed in
+# case a preview build is ever served from a public host.
+Disallow: /dev/
+
+# NO Sitemap: line, deliberately.
+#
+# There is no sitemap.xml on this host yet, and pointing at one that 404s is
+# worse than pointing at none — it is the same failure the landing site already
+# had (docs/performance-and-seo.md §1: robots.txt and sitemap.xml that Google
+# simply never saw). Add the line in the same change that starts generating the
+# file, not before.
+#
+# Generating it is real work, not a build step: the URLs are `/:username` for
+# every approved provider, which lives in the database, so it has to come from
+# the API rather than from Vite. Until then Google discovers provider pages
+# through the links in the apex's #apps section and through the pages providers
+# share themselves, which is how they were being discovered anyway.

@@ -12,7 +12,19 @@ dist
 dist-ssr
 *.local
 .env
-.env.production
+
+# .env.production is COMMITTED, deliberately.
+#
+# Vite bakes every VITE_* value into the bundle at build time, so none of it is
+# secret — it is served to anyone who opens the site. What it is instead is the
+# difference between a correct production build and one that silently points at
+# localhost: `loadEnv` layers .env.production over .env, so an ABSENT file means
+# a production build reads the dev values, satisfies vite.config.ts's
+# REQUIRED_ENV guard, builds green, and ships a bundle nobody can use.
+#
+# Committing it makes production config reviewable in a diff and makes a fresh
+# clone build correctly. Only .env (local overrides) is ignored.
+!.env.production
 coverage
 .yarn/*
 !.yarn/releases
