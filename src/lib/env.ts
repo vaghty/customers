@@ -48,3 +48,23 @@ export function assetUrl(storedUrl: string): string {
   if (/^(https?:)?\/\//i.test(storedUrl)) return storedUrl;
   return `${UPLOADS_BASE_URL}${storedUrl}`;
 }
+
+/**
+ * Whether the discovery home's un-backed rails read from local fixtures.
+ *
+ * Three of the home page's sections have no endpoint yet — the featured
+ * collection, the cross-provider work-sample showcase, and the per-category
+ * provider counts. `docs/redesign/00-plan.md` §4 names the three endpoints
+ * that will replace them. Until those ship, `src/api/home.ts` serves fixtures
+ * for exactly those three and calls the REAL `/public/search` and
+ * `/public/verticals` for everything else — the live rails were already
+ * built and mocking them would be throwing away working code.
+ *
+ * Defaults to ON, because with it off those three rails self-hide and the
+ * page silently loses a third of itself on a machine with no `.env` entry.
+ * Flip it to `false` as each endpoint lands; when the last one does, delete
+ * this flag and `src/api/home.mock.ts` together — Rollup drops the fixtures
+ * from the bundle the moment nothing imports them.
+ */
+export const USE_MOCK_HOME =
+  import.meta.env.VITE_USE_MOCK_HOME !== 'false';

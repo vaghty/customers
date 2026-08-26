@@ -1,52 +1,86 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useLocation } from 'wouter';
-import { getVerticals, search } from '@/api/discovery';
+import {
+  getCollection,
+  getHomeCategories,
+  getNewProviders,
+  getShowcase,
+  getTopRated,
+  type Collection,
+  type HomeCategory,
+  type ShowcaseItem,
+} from '@/api/home';
+import type { SearchResult } from '@/api/types';
 import { useResource } from '@/application/resource';
-import type { SearchResults, Vertical } from '@/api/types';
 import { useSession } from '@/auth/session';
-import { EmptyState } from '@/components/EmptyState';
-import { ErrorState } from '@/components/ErrorState';
-import { Skeleton } from '@/components/Skeleton';
 import { ScissorsIcon } from '@/components/icons';
-import { ProviderCard } from '@/features/home/ProviderCard';
+import { CategoryRail } from '@/features/home/CategoryRail';
+import { DirectoryFeed } from '@/features/home/DirectoryFeed';
+import { ProviderRail } from '@/features/home/ProviderRail';
+import { SearchHero } from '@/features/home/SearchHero';
+import { ShowcaseRail } from '@/features/home/ShowcaseRail';
+import { TrustStrip } from '@/features/home/TrustStrip';
 import { homeCopy } from '@/features/home/copy';
 import { useDebounced } from '@/features/home/useDebounced';
-import { faDigits } from '@/domain/money';
 import { PROVIDERS_BASE_URL } from '@/lib/env';
-import { strings } from '@/lib/strings';
 import { pageTitle, useHead } from '@/lib/useHead';
 import { Button, Card } from '@/ui';
 
 const H = homeCopy;
-const PAGE_SIZE = 12;
 
 /**
- * `/` — the home feed.
+ * `/` — the discovery home.
  *
- * ── WHY THIS REPLACED A LANDING PAGE ──────────────────────────────────────
+ * ── WHY THIS IS NOT A LANDING PAGE, AND MUST NOT BECOME ONE ───────────────
  *
  * This route used to serve a dual-audience marketing page: a hero, three
- * "how it works" steps, a feature list, three trust cards and a
- * for-business panel. All of it was true and none of it belonged here.
+ * "how it works" steps, a feature list, three trust cards and a for-business
+ * panel. All of it was true and none of it belonged here. `inotex/landing/`
+ * is the marketing site and it addresses clients, providers and investors
+ * properly; a second one inside the booking app is a duplicate that drifts,
+ * and it spent the app's single most valuable route on copy the visitor had
+ * by definition already read in order to arrive. Worse, it made the product
+ * look like a tool a salon buys rather than a place a client books: someone
+ * who landed on `/` could not see a single salon.
  *
- * `inotex/landing/` is the marketing site, and it addresses all three
- * audiences — clients, providers and investors — properly. A second one
- * inside the booking app is a duplicate that drifts, and it spent the app's
- * single most valuable route on copy the visitor had, by definition, already
- * read in order to arrive. Worse, it made the product look like a tool a
- * salon buys rather than a place a client books: someone who landed on `/`
- * could not see a single salon.
+ * The 2026-08 redesign (`docs/redesign/00-plan.md`) rebuilt this page as a
+ * rich discovery surface — categories, curated rails, work samples — and that
+ * is emphatically NOT a return of the landing page. Every section here is a
+ * route to a specific salon. The one thing that would violate the rule is a
+ * value proposition addressed to someone deciding whether to use Vaghty at
+ * all, and there is none.
  *
- * The master plan already contained the argument — D6-T04 is discovery
- * "on the landing surface". This is the same task with one fewer page.
+ * ── THE PAGE HAS TWO MODES, AND THAT IS THE CENTRAL DESIGN DECISION ───────
  *
- * ── WHAT IT MUST CARRY, BEING THE ONLY ENTRY POINT ────────────────────────
+ * BROWSING (no query, no category) — the visitor has no salon in mind, so
+ * the page leads with curation: categories, featured, top-rated, work
+ * samples, newcomers, and the full directory underneath as the fallback.
  *
- * The landing page was the only route that linked to sign-in and to the
- * provider signup. Deleting it without re-homing those links would strand
- * both. They are at the bottom, under the feed, where they belong: someone
- * arriving cold wants to see salons, and the two calls to action are what
- * they want *after* that, not instead of it.
+ * SEARCHING (a query or a category) — the visitor has stated an intent, and
+ * every curated rail instantly becomes noise. «سالن‌های برگزیده» sitting
+ * above the results for «کوتاهی مو» is the page ignoring what was just
+ * asked. So the rails unmount and the directory rises to meet the search
+ * field. This also removes the need for any scroll-into-view trickery when a
+ * category is tapped: the results are already where the rails were.
+ *
+ * The category rail itself survives both modes — it is the control, not the
+ * content, and hiding the way back to «همه» would trap the visitor in a
+ * filter.
+ *
+ * ── ORDER IS A NARROWING FUNNEL ───────────────────────────────────────────
+ *
+ * Search → categories → curation → directory runs from the most specific
+ * intent to the vaguest. A visitor with a plan never scrolls; a visitor
+ * without one scrolls and is fed progressively broader prompts. Nobody is
+ * asked to scroll past content they cannot use. The trust strip is the one
+ * section placed by a different rule — see `TrustStrip`'s own comment.
+ *
+ * ── WHAT THIS PAGE STILL CARRIES BECAUSE IT IS THE ONLY ENTRY POINT ───────
+ *
+ * The deleted landing page was the only route that linked to sign-in and to
+ * the provider signup. They are at the bottom, under the feed, where they
+ * belong: someone arriving cold wants to see salons, and those two calls to
+ * action are what they want *after* that, not instead of it.
  */
 export default function HomePage() {
   useHead({ title: pageTitle() });
@@ -59,37 +93,51 @@ export default function HomePage() {
   const [page, setPage] = useState(1);
 
   const q = useDebounced(rawQuery.trim());
+  const browsing = !q && !vertical;
 
-  const verticals = useResource<Vertical[]>(
-    '/public/verticals',
-    () => getVerticals(),
-    // The taxonomy changes when an admin inserts a row, which is not
-    // something that happens while somebody is looking at the page.
+  // The taxonomy changes when an admin inserts a row, which is not something
+  // that happens while somebody is looking at the page.
+  const categories = useResource<HomeCategory[]>(
+    '/home/categories',
+    () => getHomeCategories(),
     { staleMs: 5 * 60_000 },
   );
 
-  const results = useResource<SearchResults>(
-    `/public/search?q=${q}&vertical=${vertical ?? ''}&page=${page}`,
-    () => search({ q, vertical: vertical ?? undefined, page, limit: PAGE_SIZE }),
-    { staleMs: 60_000 },
+  // Every curated rail is fetched only while browsing. `useResource` never
+  // fires for a key it is not asked for, so switching into search mode also
+  // stops the requests — a page that keeps loading the sections it just hid
+  // is spending a mobile visitor's data on content nobody will see.
+  const featured = useResource<Collection | null>(
+    browsing ? '/home/collections/featured' : null,
+    () => getCollection('featured'),
+    { staleMs: 5 * 60_000 },
+  );
+  const topRated = useResource<SearchResult[]>(
+    browsing ? '/home/top-rated' : null,
+    () => getTopRated(10),
+    { staleMs: 5 * 60_000 },
+  );
+  const showcase = useResource<ShowcaseItem[]>(
+    browsing ? '/home/showcase' : null,
+    () => getShowcase(12),
+    { staleMs: 5 * 60_000 },
+  );
+  const newest = useResource<SearchResult[]>(
+    browsing ? '/home/newest' : null,
+    () => getNewProviders(10),
+    { staleMs: 5 * 60_000 },
   );
 
-  const chips = useMemo(
-    () => [
-      { slug: null, label: H.categoryAll },
-      ...(verticals.data ?? []).map((entry) => ({
-        slug: entry.slug,
-        label: entry.nameFa,
-      })),
-    ],
-    [verticals.data],
-  );
+  const verticals = categories.data ?? [];
 
   function selectVertical(slug: string | null) {
-    setVertical(slug);
-    // A new filter starts at page 1. Filtering from page 3 asks for page 3
-    // of a result set that may have one, and the feed goes empty for a
-    // category that does have salons.
+    // Toggling off a selected category returns to browsing rather than
+    // re-running the same filter, so the chip is a switch and not a one-way
+    // door.
+    setVertical((current) => (current === slug ? null : slug));
+    // A new filter starts at page 1. Filtering from page 3 asks for page 3 of
+    // a result set that may have one, and the feed goes empty for a category
+    // that does have salons.
     setPage(1);
   }
 
@@ -98,130 +146,59 @@ export default function HomePage() {
     setPage(1);
   }
 
-  const data = results.data;
-  const totalPages = data ? Math.max(Math.ceil(data.total / data.limit), 1) : 1;
-
   return (
-    <main className="mx-auto flex w-full max-w-[860px] flex-col gap-6 px-[clamp(1rem,4vw,2rem)] py-6">
-      <section className="flex flex-col gap-3">
-        <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-bold leading-tight text-text">
-          {H.heroTitle}
-        </h1>
-        <p className="max-w-[46ch] text-[0.9rem] leading-relaxed text-text-soft">
-          {H.heroSubtitle}
-        </p>
+    <main className="mx-auto flex w-full max-w-[860px] flex-col gap-7 px-[clamp(1rem,4vw,2rem)] py-5">
+      <SearchHero value={rawQuery} onChange={changeQuery} />
 
-        <label className="flex flex-col gap-1.5">
-          <span className="sr-only">{H.searchLabel}</span>
-          <input
-            type="search"
-            value={rawQuery}
-            onChange={(event) => changeQuery(event.target.value)}
-            placeholder={H.searchPlaceholder}
-            enterKeyHint="search"
-            className="vg-input"
+      <CategoryRail
+        categories={verticals}
+        active={vertical}
+        onSelect={selectVertical}
+      />
+
+      {browsing && (
+        <>
+          <ProviderRail
+            title={featured.data?.titleFa ?? H.featuredTitle}
+            subtitle={H.featuredSubtitle}
+            items={featured.data?.items}
+            loading={featured.isLoading}
+            verticals={verticals}
           />
-        </label>
-        {/* The server's own minimum, stated rather than enforced by silently
-            dropping the term — a search box that ignores what was typed and
-            says nothing looks broken. */}
-        {rawQuery.trim().length === 1 && (
-          <p className="text-[0.75rem] text-text-faint">{H.searchMinChars}</p>
-        )}
-      </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="sr-only">{H.categoriesTitle}</h2>
-        {/* Horizontally scrollable rather than wrapped: the taxonomy is data
-            and can grow, and a wrapping row would silently push the feed
-            below the fold the day a fifth vertical is inserted. */}
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          {chips.map((chip) => {
-            const active = chip.slug === vertical;
-            return (
-              <button
-                key={chip.slug ?? 'all'}
-                type="button"
-                onClick={() => selectVertical(chip.slug)}
-                aria-pressed={active}
-                className={[
-                  'flex-none rounded-full px-3.5 py-1.5 text-[0.8rem] font-semibold transition-colors duration-150 ease-(--ease)',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                  active
-                    ? 'bg-accent text-accent-ink'
-                    : 'bg-inactive-bg text-text-soft hover:text-text',
-                ].join(' ')}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[1.05rem] font-bold text-text">
-            {q ? H.resultsFor(q) : H.resultsTitle}
-          </h2>
-          {data && (
-            <span className="text-[0.75rem] text-text-faint [font-variant-numeric:tabular-nums]">
-              {H.resultsCount(faDigits(data.total))}
-            </span>
-          )}
-        </div>
-
-        {results.error && !data ? (
-          <ErrorState
-            title={H.failed}
-            description={strings.errors.UNKNOWN}
+          <ProviderRail
+            title={H.topRatedTitle}
+            subtitle={H.topRatedSubtitle}
+            items={topRated.data}
+            loading={topRated.isLoading}
+            verticals={verticals}
+            ranked
           />
-        ) : !data ? (
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-[110px]" />
-            <Skeleton className="h-[110px]" />
-            <Skeleton className="h-[110px]" />
-          </div>
-        ) : data.items.length === 0 ? (
-          <EmptyState title={H.empty} description={H.emptyHint} />
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {data.items.map((result) => (
-              <li key={result.id}>
-                <ProviderCard
-                  result={result}
-                  verticals={verticals.data ?? []}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
 
-        {data && totalPages > 1 && (
-          <div className="flex items-center justify-between gap-3">
-            <Button
-              variant="secondary"
-              disabled={page <= 1}
-              onClick={() => setPage((current) => current - 1)}
-            >
-              {H.pagePrevious}
-            </Button>
-            <span className="text-[0.75rem] text-text-faint [font-variant-numeric:tabular-nums]">
-              {faDigits(page)} / {faDigits(totalPages)}
-            </span>
-            <Button
-              variant="secondary"
-              disabled={page >= totalPages}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              {H.pageNext}
-            </Button>
-          </div>
-        )}
-      </section>
+          <ShowcaseRail items={showcase.data ?? []} />
 
-      {/* The rest of the app. These two links lived only on the page this
-          one replaced, so they are re-homed here rather than dropped. */}
+          <TrustStrip />
+
+          <ProviderRail
+            title={H.newTitle}
+            subtitle={H.newSubtitle}
+            items={newest.data}
+            loading={newest.isLoading}
+            verticals={verticals}
+          />
+        </>
+      )}
+
+      <DirectoryFeed
+        q={q}
+        vertical={vertical}
+        page={page}
+        onPageChange={setPage}
+        verticals={verticals}
+      />
+
+      {/* The rest of the app. These two links lived only on the page this one
+          replaced, so they are re-homed here rather than dropped. */}
       <section className="flex flex-col gap-3 sm:flex-row">
         <Card className="flex flex-1 flex-col gap-2">
           <span className="text-[0.9rem] font-semibold text-text">
@@ -256,7 +233,10 @@ export default function HomePage() {
           </span>
           {/* A separate origin, so a plain anchor — a wouter <Link> would
               never resolve. */}
-          <a href={PROVIDERS_BASE_URL} className="vg-btn vg-btn--secondary mt-1 w-fit">
+          <a
+            href={PROVIDERS_BASE_URL}
+            className="vg-btn vg-btn--secondary mt-1 w-fit"
+          >
             {H.businessCta}
           </a>
         </Card>

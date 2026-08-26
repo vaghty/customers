@@ -938,3 +938,82 @@
     backdrop-filter: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * @layer features — the discovery home's rails and media tiles.
+ *
+ * WHY HERE AND NOT IN system.css
+ * ------------------------------
+ * `system.css` is generated into customers/ AND providers/ and is identical
+ * in both "by construction" (tools/ds-sync.mjs). The providers dashboard has
+ * no rails, so putting these there would ship dead CSS to another app and
+ * fail `yarn lint:tokens` as a hand-edit. This is the app's own surface, so
+ * it belongs in the app's own stylesheet — that is the whole governance model.
+ *
+ * WHY ONE RULE AND NOT FIVE VARIANTS
+ * ----------------------------------
+ * The CSS gate is 15 KB gzip and the app was measured at 14.3 KB before this
+ * block existed. Five rails with five card widths written as five modifier
+ * classes is five rules; the same five driven by a custom property set inline
+ * is one. Every dimension a caller varies is therefore a `--vg-*` variable,
+ * not a modifier. If this block ever needs a sixth variant, add a variable.
+ * ------------------------------------------------------------------ */
+@layer features {
+  /* The horizontal scroll track.
+     `proximity` rather than `mandatory`: mandatory snapping fights the user
+     on any viewport where an item is wider than the track, and a rail that
+     refuses to rest where it was released reads as broken, not as premium. */
+  .vg-rail {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* Bleed out to the page gutter and pad back in, so a card is cut by the
+       viewport edge rather than stopping short of it. A rail that ends flush
+       with the gutter reads as a row that happens to overflow. */
+    margin-inline: calc(var(--vg-rail-bleed, 0px) * -1);
+    padding-inline: var(--vg-rail-bleed, 0px);
+    /* Block padding leaves room for the hover lift and the focus ring; a
+       focus ring clipped by `overflow` is the classic scroller a11y bug. */
+    padding-block: var(--space-2) var(--space-3);
+  }
+  .vg-rail::-webkit-scrollbar {
+    display: none;
+  }
+  /* Every direct child is a rail item — no second class needed. */
+  .vg-rail > * {
+    flex: none;
+    scroll-snap-align: start;
+    inline-size: var(--vg-rail-item, auto);
+  }
+  /* The global reduced-motion block kills transitions and animations, but
+     smooth scrolling is neither. */
+  @media (prefers-reduced-motion: reduce) {
+    .vg-rail {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Media tile: the shared frame behind a category icon, a featured cover and
+     a portfolio sample. Reserves its own space via aspect-ratio, so a rail of
+     lazy images contributes no layout shift. */
+  .vg-tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: var(--vg-tile-ratio, 1);
+    border-radius: var(--radius-md);
+    /* A missing photo is a normal state on a young marketplace, so the frame
+       is a designed surface in its own right rather than a broken <img>. */
+    background: var(--color-inactive-bg);
+  }
+  .vg-tile > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}

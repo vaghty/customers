@@ -43,6 +43,45 @@ export const homeCopy = {
   failed: 'فهرست سالن‌ها بارگذاری نشد.',
   retry: 'تلاش دوباره',
 
+
+  /* ── The redesigned discovery home (docs/redesign/00-plan.md) ──────────
+     Section headings read as *editorial* rather than as database labels:
+     «سالن‌های برگزیده» is a claim someone made, «نتایج» is a query result.
+     The difference is the entire premium signal, and it costs nothing. */
+
+  railSeeAll: 'همه',
+  railScrollHint: 'برای دیدن بقیه، افقی بکشید',
+
+  categoriesRailLabel: 'دسته‌بندی خدمات',
+  categoryCount: (n: string) => `${n} سالن`,
+
+  featuredTitle: 'سالن‌های برگزیده',
+  featuredSubtitle: 'انتخاب سردبیر از سالن‌های خوش‌نام',
+
+  topRatedTitle: 'محبوب‌ترین‌ها',
+  topRatedSubtitle: 'بیشترین امتیاز از مشتری‌های واقعی',
+
+  showcaseTitle: 'نمونه‌کارها',
+  showcaseSubtitle: 'کار تازهٔ سالن‌ها را ببین',
+  showcaseAlt: (name: string) => `نمونه‌کار ${name}`,
+
+  newTitle: 'تازه‌واردها',
+  newSubtitle: 'سالن‌هایی که تازه به وقتی پیوسته‌اند',
+
+  directoryTitle: 'همهٔ سالن‌ها',
+
+  /* The deposit is the single most common reason a first-time client
+     abandons, so it is answered in plain words — and mid-page, after they
+     have seen something worth paying for. Answering an objection before the
+     visitor has formed it just plants it. */
+  trustTitle: 'خیالت راحت',
+  trustDepositTitle: 'ودیعهٔ تضمینی',
+  trustDepositBody: 'فقط بخشی از مبلغ را آنلاین می‌دهی، باقی را سر صندلی.',
+  trustCancelTitle: 'لغو شفاف',
+  trustCancelBody: 'هزینهٔ لغو پیش از تأیید تو، با عدد، نشان داده می‌شود.',
+  trustNoCallTitle: 'بدون تماس',
+  trustNoCallBody: 'ساعت خالی را می‌بینی و همان‌جا رزرو می‌کنی.',
+
   /* The rest of the app, reachable from the surface it replaced. The old
      landing page was the only route that linked to any of this. */
   yourBookingsTitle: 'رزروهای تو',
